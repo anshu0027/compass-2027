@@ -110,6 +110,8 @@ textarea{overflow:hidden}
 .warnc{border-color:#ffd8a8}
 .bar.over i{background:linear-gradient(90deg,var(--pk),#ffa8b8)}
 input[type=date]{min-height:42px}
+.srow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.srow:last-child{border:0}.srow .lt{flex:1;min-width:0}
+button.sm{padding:6px 12px;font-size:12px;border-radius:10px;box-shadow:none}
 </style>
 </head>
 <body>
@@ -118,7 +120,7 @@ input[type=date]{min-height:42px}
 <nav id="nav"></nav>
 <script>
 const KEY='compass2027';
-const BLANK={vision:{money:'',income:'',work:'',health:'',family:'',free:'',keep:'',stop:'',start:'',limits:'',hours:'',risk:'',not:''},bets:[],quarters:{Q1:[],Q2:[],Q3:[],Q4:[]},habits:[],log:{},money:Array.from({length:12},()=>({t:'',a:''})),notes:'',clients:[],ideas:[],save:{goal:'',now:''},shorts:{last:'',every:20},family:{},reviews:{},open:[]};
+const BLANK={vision:{money:'',income:'',work:'',health:'',family:'',free:'',keep:'',stop:'',start:'',limits:'',hours:'',risk:'',not:''},bets:[],quarters:{Q1:[],Q2:[],Q3:[],Q4:[]},habits:[],log:{},money:Array.from({length:12},()=>({t:'',a:''})),notes:'',clients:[],ideas:[],save:{goal:'',now:''},shorts:{last:'',every:20},family:{},reviews:{},sip:{amt:5000,day:15,opening:'',done:{},skip:{},extra:[]},open:[]};
 
 const D0=Object.assign({},BLANK,typeof SEED!=='undefined'?SEED:{});
 let S=Object.assign({},D0,JSON.parse(localStorage.getItem(KEY)||'{}'));
@@ -149,6 +151,7 @@ bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 
 film:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10.5 9.5 4 2.5-4 2.5z"/>',
 heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
 review:'<rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 3.5h6v3H9zM8.5 12h7M8.5 16h4.5"/>',
+chart:'<path d="M4 4v15.5h16"/><path d="m7.5 15 3.5-4 3 3 5-6.5"/><path d="M16.5 7.5H19V10"/>',
 coin:'<circle cx="12" cy="12" r="9"/><path d="M9 8h6M9 11.5h6M10 8c4 0 4.5 5-1 5.5l5 2.5"/>'};
 const ic=(n,s=22)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 if(!localStorage.getItem('ins27'))localStorage.setItem('ins27',new Date().toISOString());
@@ -177,7 +180,7 @@ async function nudge(){
 
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const TABS=[['home','home','Home'],['plan','plan','Plan'],['work','work','Work'],['habits','habits','Habits'],['money','money','Money'],['more','more','More']];
-const SUBS={plan:[['vision','Vision'],['bets','Bets'],['quarters','Quarters'],['review','Review']],work:[['clients','Clients'],['ideas','Ideas'],['shorts','Shorts']]};
+const SUBS={plan:[['vision','Vision'],['bets','Bets'],['quarters','Quarters'],['review','Review']],work:[['clients','Clients'],['ideas','Ideas'],['shorts','Shorts']],money:[['income','Income'],['savings','Savings'],['sip','SIP']]};
 const ST=['Lead','Talking','Paid','Delivered'];
 const TS=['People will pay','Margin 30%+','Fits my budget','Doable in 2 hrs/day'];
 const VD=['Testing','Go','Drop'];
@@ -185,7 +188,7 @@ let tab=localStorage.getItem('tab27')||'home';
 if(!TABS.some(t=>t[0]==tab))tab='home';
 if(location.hash=='#more')tab='more';
 let sub=JSON.parse(localStorage.getItem('sub27')||'{}');
-sub.plan=sub.plan||'vision';sub.work=sub.work||'clients';
+sub.plan=sub.plan||'vision';sub.work=sub.work||'clients';sub.money=sub.money||'income';
 let OP=JSON.parse(localStorage.getItem('op27')||'{}');
 const saveSub=()=>localStorage.setItem('sub27',JSON.stringify(sub));
 const nf=v=>{const d=String(v??'').replace(/\D/g,'').slice(0,12);return d?(+d).toLocaleString('en-IN'):''};
@@ -204,6 +207,12 @@ const cap=()=>parseInt(String(S.vision.risk||'').replace(/\D/g,''))||10000;
 function clientPaid(){const cp=Array(12).fill(0);S.clients.forEach(c=>{if(c.st>=2&&c.paid&&c.paid.startsWith('2027-'))cp[+c.paid.slice(5,7)-1]+=+c.amt||0});return cp}
 const eff=(i,cp)=>S.money[i].a!==''?+S.money[i].a:cp[i];
 
+function sipInfo(){const p=S.sip,t=todayKey(),dn=Math.min(28,Math.max(1,+p.day||15)),dates=Array.from({length:12},(_,i)=>'2027-'+pad(i+1)+'-'+pad(dn));
+ const done=Object.values(p.done).reduce((a,v)=>a+(+v||0),0),ex=p.extra.reduce((a,x)=>a+(+x.amt||0),0);
+ return{p,dates,done,ex,dn,total:(+p.opening||0)+done+ex,nx:dates.findIndex(d=>d>t)}}
+function sipSettle(){const p=S.sip,t=todayKey(),dn=Math.min(28,Math.max(1,+p.day||15));let ch=false;
+ for(let m=1;m<=12;m++){const k='2027-'+pad(m),d=k+'-'+pad(dn);if(d<=t&&!p.skip[k]&&p.done[k]==null){p.done[k]=+p.amt||0;ch=true}}
+ if(ch)save()}
 function rHome(){
  const now=new Date(),start=new Date(2027,0,1),end=new Date(2027,11,31);
  const all=Object.values(S.quarters).flat(),cp=clientPaid();
@@ -227,7 +236,8 @@ function rHome(){
  ${lrow('habits','heart','Family block',fam?'Time set aside this week':'Fix one block of family time',pill(fam?'ok':'warn',fam?'Done':'Not yet'))}
  ${lrow('work:shorts','film','Stickman Shorts',nd?'Next session '+fmtD(nd):'Set your last session date',pill(left==null?'warn':left<=0?'warn':'idle',left==null?'Set up':left<0?'Overdue '+(-left)+'d':left==0?'Due today':'In '+left+'d'))}
  ${lrow('work:clients','work','Client follow-ups',S.clients.length+' clients tracked',pill(fu?'warn':'idle',fu?fu+' due':'None due'))}
- ${lrow('money','coin','Savings',goal?inr(sav)+' of '+inr(goal):'Set a goal',pill('idle',goal?Math.min(100,Math.round(sav/goal*100))+'%':'--'))}</div>
+ ${lrow('money:savings','coin','Savings',goal?inr(sav)+' of '+inr(goal):'Set a goal',pill('idle',goal?Math.min(100,Math.round(sav/goal*100))+'%':'--'))}
+ ${(()=>{const si=sipInfo(),nk=si.nx>=0?'2027-'+pad(si.nx+1):'';return lrow('money:sip','chart','SIP',si.nx>=0?'Next '+fmtD(si.dates[si.nx])+' · '+inr(si.p.amt)+(S.sip.skip[nk]?' (skipped)':''):'All 2027 instalments done',pill('idle',inr(si.total)))})()}</div>
  <div class="card"><h3>Up next</h3><div class="next"><div class="em">${ic('bolt',28)}</div><div><b>${nx?esc(nx.n):'All tasks done'}</b><div class="mu">${nx?'Open Plan, then Quarters to tick it off':'Add new tasks in Plan'}</div></div></div></div>`;
 }
 function rPlan(){
@@ -268,12 +278,20 @@ function rHabits(){
   for(let d=1;d<=dm;d++){const k=2027+'-'+pad(n.getMonth()+1)+'-'+pad(d);cells+=`<div class="d ${S.log[k]?.includes(x.id)?'on':''} ${d>dd?'fut':''} ${d==dd?'td':''}">${d}</div>`}
   let st=0;if(inYear())for(let q=new Date();;q.setDate(q.getDate()-1)){const k=lk(q);if(S.log[k]?.includes(x.id))st++;else if(k==tk)continue;else break}
   return `<div class="card"><div class="row"><div><b>${esc(x.n)}</b><div class="streak">${ic('habits',13)} ${st} day streak</div></div><button class="${checked?'':'g'}" data-ht="${x.id}" ${inYear()?'':'disabled'}>${checked?'Done today':inYear()?'Mark today':'Opens 1 Jan'}</button><button class="x" data-xh="${x.id}">×</button></div><div class="grid">${cells}</div></div>`}).join('')+`</div>`}
-function rMoney(){
+function rMoney(){let h=seg('money');const s=sub.money;
  const cp=clientPaid(),tm=S.money.reduce((a,x)=>a+(+x.t||0),0),am=S.money.reduce((a,x,i)=>a+eff(i,cp),0),cm=tdDate().getMonth();
- const goal=+S.save.goal||0,now=+S.save.now||0,sp=goal?Math.min(100,Math.round(now/goal*100)):0,ml=Math.max(1,12-cm),need=goal>now?Math.ceil((goal-now)/ml):0;
- return `<div class="card hero"><div class="hi">Earned so far</div><div class="big">${inr(am)}</div><div class="mu" style="position:relative;z-index:1">of ${inr(tm)} planned for 2027</div>${bar(tm?Math.min(100,am/tm*100):0)}</div>
- <div class="card"><h3>Savings goal</h3><div class="row" style="align-items:flex-end"><div><div class="big">${sp}%</div><div class="mu">${goal?(goal>now?inr(goal-now)+' to go':'Goal reached'):'Set a goal'}</div></div></div>${bar(sp)}<div class="f2" style="margin-top:6px"><div class="fl"><label>Saved so far (₹)</label><input class="num" inputmode="numeric" value="${nf(S.save.now)}" data-sv="now"></div><div class="fl"><label>Goal (₹)</label><input class="num" inputmode="numeric" value="${nf(S.save.goal)}" data-sv="goal"></div></div>${need?`<div class="mu" style="margin-top:10px">Save about ${inr(need)} a month for ${ml} month${ml>1?'s':''} to reach it.</div>`:''}</div>
- <div class="card"><h3>Target vs actual (₹)</h3><div class="mu" style="margin:-4px 0 10px">Paid clients fill the actual automatically. Type a number to override a month.</div><div class="mg">`+S.money.map((r,i)=>`<div class="mt ${i==cm&&inYear()?'cur':''}"><span class="m">${MONTHS[i]}</span><input class="num" inputmode="numeric" placeholder="Target" value="${nf(r.t)}" data-mt="${i}"><input class="num" inputmode="numeric" placeholder="${cp[i]?inr(cp[i]):'Actual'}" value="${nf(r.a)}" data-ma="${i}"></div>`).join('')+`</div></div>`}
+ if(s=='income')h+=`<div class="card hero"><div class="hi">Earned so far</div><div class="big">${inr(am)}</div><div class="mu" style="position:relative;z-index:1">of ${inr(tm)} planned for 2027</div>${bar(tm?Math.min(100,am/tm*100):0)}</div>
+ <div class="card"><h3>Target vs actual (₹)</h3><div class="mu" style="margin:-4px 0 10px">Paid clients fill the actual automatically. Type a number to override a month.</div><div class="mg">`+S.money.map((r,i)=>`<div class="mt ${i==cm&&inYear()?'cur':''}"><span class="m">${MONTHS[i]}</span><input class="num" inputmode="numeric" placeholder="Target" value="${nf(r.t)}" data-mt="${i}"><input class="num" inputmode="numeric" placeholder="${cp[i]?inr(cp[i]):'Actual'}" value="${nf(r.a)}" data-ma="${i}"></div>`).join('')+`</div></div>`;
+ if(s=='savings'){const goal=+S.save.goal||0,now=+S.save.now||0,sp=goal?Math.min(100,Math.round(now/goal*100)):0,ml=Math.max(1,12-cm),need=goal>now?Math.ceil((goal-now)/ml):0;
+  h+=`<div class="card"><h3>Savings goal</h3><div class="big">${sp}%</div><div class="mu">${goal?(goal>now?inr(goal-now)+' to go':'Goal reached'):'Set a goal'}</div>${bar(sp)}<div class="f2" style="margin-top:6px"><div class="fl"><label>Saved so far (₹)</label><input class="num" inputmode="numeric" value="${nf(S.save.now)}" data-sv="now"></div><div class="fl"><label>Goal (₹)</label><input class="num" inputmode="numeric" value="${nf(S.save.goal)}" data-sv="goal"></div></div>${need?`<div class="mu" style="margin-top:10px">Save about ${inr(need)} a month for ${ml} month${ml>1?'s':''} to reach it.</div>`:''}</div>`}
+ if(s=='sip'){const si=sipInfo(),p=si.p,t=todayKey(),nk=si.nx>=0?'2027-'+pad(si.nx+1):'',fut=si.nx>=0?si.dates.slice(si.nx).filter((d,j)=>!p.skip[d.slice(0,7)]).length*(+p.amt||0):0,nDone=Object.keys(p.done).length,nSkip=Object.keys(p.skip).length;
+  h+=`<div class="card hero"><div class="hi">Invested in SIP so far</div><div class="big">${inr(si.total)}</div><div class="mu" style="position:relative;z-index:1">${nDone} instalment${nDone==1?'':'s'} in 2027 · ${nSkip} skipped${+p.opening?' · '+inr(p.opening)+' before 2027':''}</div></div>`;
+  if(si.nx>=0){const sk=!!p.skip[nk];h+=`<div class="card ${sk?'warnc':''}"><h3>Next instalment</h3><div class="row"><div><div class="big" style="font-size:24px">${fmtD(si.dates[si.nx])}</div><div class="mu">${sk?'Skipped this month':inr(p.amt)+' will be added automatically'}</div></div><button class="${sk?'':'g'}" data-sk="${nk}">${sk?'Undo skip':'Skip this month'}</button></div></div>`}
+  h+=`<div class="card"><h3>Settings</h3><div class="f2"><div class="fl"><label>Monthly SIP (₹)</label><input class="num" inputmode="numeric" value="${nf(p.amt)}" data-sp="amt"></div><div class="fl"><label>Day of month (1–28)</label><input type="number" inputmode="numeric" min="1" max="28" value="${si.dn}" data-sp="day"></div><div class="fl full"><label>Already invested before 2027 (₹)</label><input class="num" inputmode="numeric" value="${nf(p.opening)}" data-sp="opening"></div></div><div class="mu" style="margin-top:10px">On the SIP day each month the amount is added automatically. Changing the amount only affects months not yet added.</div></div>
+  <div class="card"><h3>2027 instalments</h3>`+si.dates.map((d,i)=>{const k=d.slice(0,7),sk=!!p.skip[k],dn=p.done[k]!=null;return `<div class="srow"><div class="lt"><b>${MONTHS[i]}</b> <span class="mu">${fmtD(d)}</span></div>${sk?pill('warn','Skipped'):dn?pill('ok',inr(p.done[k])):pill('idle','Upcoming')}<button class="g sm" data-sk="${k}">${sk?'Undo':'Skip'}</button></div>`}).join('')+`</div>
+  ${si.nx>=0?`<div class="card"><h3>On track for December</h3><div class="big" style="font-size:26px">${inr(si.total+fut)}</div><div class="mu">If every remaining month goes ahead.</div></div>`:''}
+  <div class="card"><h3>Extra investments</h3><div class="f2"><div class="fl"><label>Amount (₹)</label><input id="ea" class="num" inputmode="numeric" placeholder="0"></div><div class="fl"><label>Note</label><input id="en" placeholder="Lump sum, bonus..."></div></div><div style="margin:10px 0"><button id="ae">Add extra</button></div>${p.extra.map(x=>`<div class="srow"><div class="lt"><b>${inr(x.amt)}</b> <span class="mu">${esc(x.n)} · ${fmtD(x.d)}</span></div><button class="x" data-xe="${x.id}">×</button></div>`).join('')}</div>`}
+ return h}
 function rMore(){return `<div class="card"><h3>Notes</h3><textarea id="notes" rows="3">${esc(S.notes)}</textarea></div>
  <div class="card"><h3>Backup</h3><div class="mu" style="margin:0 0 12px">${lb()}</div><div class="btns"><button class="w" id="shr">Share / Save to Drive</button><button class="g w" id="rem">${remOn()?'Weekly reminder: ON (tap to turn off)':'Turn on weekly reminder'}</button><button class="g" id="exp">Export file</button><button class="g" id="imp">Import</button></div><div class="mu" style="margin-top:10px">Data is stored only on this device. Share sends the backup to Drive, WhatsApp or email. Export saves a file to Downloads.</div><input type="file" id="f" class="hide" accept=".json"></div>`}
 
@@ -282,6 +300,7 @@ function render(){
  const dl_=now<start?Math.ceil((start-now)/864e5)+' days until 2027':now>end?'2027 is complete':'Day '+(Math.floor((now-start)/864e5)+1)+' of 365';
  document.getElementById('days').textContent=dl_;
  document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${t[0]==tab?'on':''}" data-t="${t[0]}"><b>${ic(t[1],22)}</b>${t[2]}</button>`).join('');
+ sipSettle();
  const m=document.getElementById('m');
  m.innerHTML={home:rHome,plan:rPlan,work:rWork,habits:rHabits,money:rMoney,more:rMore}[tab]();
  m.querySelectorAll('textarea').forEach(autosize);
@@ -310,6 +329,9 @@ document.addEventListener('click',e=>{
  if(ds.iv){const[i,k]=ds.iv.split('|');S.ideas.find(y=>y.id==i).v=+k;save();render()}
  if(ds.xi){S.ideas=S.ideas.filter(x=>x.id!=ds.xi);save();render()}
  if(id=='sd'){if(!inYear())return;S.shorts.last=todayKey();save();render()}
+ if(ds.sk){const p=S.sip,k=ds.sk;if(p.skip[k]){delete p.skip[k]}else{p.skip[k]=1;delete p.done[k]}save();render()}
+ if(id=='ae'){const a=+rawv(document.getElementById('ea'))||0;if(a){S.sip.extra.push({id:Date.now()+'',amt:a,n:document.getElementById('en').value.trim(),d:todayKey()});save();render()}}
+ if(ds.xe){S.sip.extra=S.sip.extra.filter(x=>x.id!=ds.xe);save();render()}
  if(id=='exp')dl();
  if(id=='shr')shareBackup();
  if(id=='rem')remOn()?disableRem():enableRem();
@@ -322,6 +344,7 @@ document.addEventListener('input',e=>{const t=e.target,ds=t.dataset;
  if(ds.mt!=null){S.money[ds.mt].t=rawv(t);save()}
  if(ds.ma!=null){S.money[ds.ma].a=rawv(t);save()}
  if(ds.sv){S.save[ds.sv]=rawv(t);save()}
+ if(ds.sp){let v=ds.sp=='day'?Math.min(28,Math.max(1,+t.value||15)):(rawv(t));if(ds.sp=='day'){if(t.value!=='')S.sip.day=v}else S.sip[ds.sp]=v;save()}
  if(ds.rv){const w=wk();S.reviews[w]=S.reviews[w]||{};S.reviews[w][ds.rv]=t.value;save()}
  if(ds.se!=null){S.shorts.every=t.value;save()}
  if(t.id=='notes'){S.notes=t.value;save()}
@@ -333,7 +356,7 @@ document.addEventListener('change',e=>{const t=e.target,ds=t.dataset;
  if(ds.cfu){S.clients.find(x=>x.id==ds.cfu).fu=t.value;save();render()}
  if(ds.isp){S.ideas.find(x=>x.id==ds.isp).spent=rawv(t);save();render()}
  if(ds.sl!=null){S.shorts.last=t.value;save();render()}
- if(ds.se!=null||ds.sv||ds.mt!=null||ds.ma!=null)render();
+ if(ds.se!=null||ds.sv||ds.mt!=null||ds.ma!=null||ds.sp)render();
  if(t.id=='f'){const r=new FileReader();r.onload=()=>{try{S=Object.assign({},D0,JSON.parse(r.result));save();render()}catch{alert('Invalid file')}};r.readAsText(t.files[0])}
 });
 render();putMeta();nudge();
