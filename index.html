@@ -61,6 +61,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:26px;height:26px;b
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(30px,1fr));gap:5px;margin-top:12px}
 .d{height:28px;border-radius:8px;background:#f4f2fc;font-size:11px;font-weight:600;color:#a7a4c0;display:flex;align-items:center;justify-content:center}
 .d.on{background:linear-gradient(135deg,var(--ok),#38d9a9);color:#fff}.d.fut{opacity:.4}.d.td{outline:2px solid var(--p)}
+.d.wkb{height:40px;flex-direction:column;line-height:1.1;font-size:12px}.d.wkb small{font-size:9px;font-weight:600;opacity:.8}
 .streak{font-size:12px;color:var(--am);font-weight:800;display:flex;align-items:center;gap:3px}.ic{display:block}
 .mrow{display:grid;grid-template-columns:38px 1fr 1fr;gap:8px;align-items:center;margin:8px 0}
 .mrow.cur .m{color:var(--p)}.m{font-weight:800;font-size:13px}
@@ -279,7 +280,7 @@ function rWork(){
 function rHabits(){
  const n=tdDate(),dm=new Date(2027,n.getMonth()+1,0).getDate(),tk=TD(),w=wk(),fam=S.family[w],dd=inYear()?n.getDate():(todayKey()<Y0?0:99);
  const weeks=Array.from({length:8},(_,i)=>wk(new Date(new Date(w+'T00:00').getTime()-(7-i)*7*864e5))).filter(x=>addDays(x,6)>=Y0),tot=Object.values(S.family).filter(Boolean).length;
- return `<div class="card"><div class="row"><div><b>Family block this week</b><div class="mu">One planned stretch of time with family. ${tot} week${tot==1?'':'s'} kept so far.</div></div><button class="${fam?'':'g'}" id="fam" ${inYear()?'':'disabled'}>${fam?'Done':inYear()?'Mark done':'Opens 1 Jan'}</button></div><div class="grid" style="grid-template-columns:repeat(8,1fr)">${weeks.map(x=>`<div class="d ${S.family[x]?'on':''} ${x==w?'td':''}">${x.slice(8)}</div>`).join('')}</div></div>
+ return `<div class="card"><div class="row"><div><b>Family block this week</b><div class="mu">One planned stretch of time with family. ${tot} week${tot==1?'':'s'} kept so far.</div></div><button class="${fam?'':'g'}" id="fam" ${inYear()?'':'disabled'}>${fam?'Done':inYear()?'Mark done':'Opens 1 Jan'}</button></div><div class="grid" style="grid-template-columns:repeat(8,1fr)">${weeks.map(x=>`<div class="d wkb ${S.family[x]?'on':''} ${x==w?'td':''}">${+x.slice(8)}<small>${MONTHS[+x.slice(5,7)-1]}</small></div>`).join('')}</div><div class="mu" style="margin-top:8px">Each box is one week, shown by its Monday. Green means you kept that week.</div></div>
  <div class="card"><div class="row"><input id="nh" placeholder="New daily habit"><button id="ah">Add</button></div></div><div class="cols">`+
  S.habits.map(x=>{const checked=inYear()&&S.log[tk]?.includes(x.id);let cells='';
   for(let d=1;d<=dm;d++){const k=2027+'-'+pad(n.getMonth()+1)+'-'+pad(d);cells+=`<div class="d ${S.log[k]?.includes(x.id)?'on':''} ${d>dd?'fut':''} ${d==dd?'td':''}">${d}</div>`}
