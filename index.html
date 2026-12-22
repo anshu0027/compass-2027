@@ -333,7 +333,7 @@ document.addEventListener('change',e=>{const t=e.target,ds=t.dataset;
 });
 render();putMeta();nudge();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js')}
 </script>
 </body>
 </html>
