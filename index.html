@@ -36,6 +36,7 @@ input:focus,textarea:focus{border-color:var(--p2);background:#fff;box-shadow:0 0
 textarea{min-height:74px;resize:none}
 button{background:linear-gradient(135deg,var(--p),#8b7cf6);color:#fff;border:0;border-radius:14px;padding:11px 16px;font:700 14px inherit;cursor:pointer;box-shadow:0 4px 12px rgba(108,92,231,.25);transition:.15s}
 button:active{transform:scale(.96)}
+button:disabled{opacity:.5;cursor:default;box-shadow:none}
 button.g{background:#fff;color:var(--p);border:1.5px solid var(--line);box-shadow:none}
 button.x{font-family:inherit;background:transparent;color:#c3c0d6;padding:2px 8px;font-size:22px;box-shadow:none}
 .row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row>button,.row>.fix{flex:0 0 auto}
@@ -126,7 +127,11 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const pad=n=>String(n).padStart(2,'0');
 const lk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const todayKey=()=>lk(new Date());
-const wk=(d=new Date())=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return lk(x)};
+const Y0='2027-01-01',Y1='2027-12-31';
+const TD=()=>{const t=todayKey();return t<Y0?Y0:t>Y1?Y1:t};
+const inYear=()=>{const t=todayKey();return t>=Y0&&t<=Y1};
+const tdDate=()=>new Date(TD()+'T00:00');
+const wk=(d=tdDate())=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return lk(x)};
 const addDays=(k,n)=>{const d=new Date(k+'T00:00');d.setDate(d.getDate()+n);return lk(d)};
 const dayDiff=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5);
 const inr=n=>'₹'+(+n||0).toLocaleString('en-IN');
@@ -203,12 +208,12 @@ function rHome(){
  const now=new Date(),start=new Date(2027,0,1),end=new Date(2027,11,31);
  const all=Object.values(S.quarters).flat(),cp=clientPaid();
  const tm=S.money.reduce((a,x)=>a+(+x.t||0),0),am=S.money.reduce((a,x,i)=>a+eff(i,cp),0);
- const tk=todayKey(),hd=S.habits.filter(x=>S.log[tk]?.includes(x.id)).length;
+ const tk=TD(),hd=inYear()?S.habits.filter(x=>S.log[tk]?.includes(x.id)).length:0;
  const bp=S.bets.length?Math.round(S.bets.reduce((a,b)=>a+(+b.p||0),0)/S.bets.length):0;
  const hp=S.habits.length?Math.round(hd/S.habits.length*100):0,mp=tm?Math.min(100,Math.round(am/tm*100)):0;
  const yp=now<start?0:now>end?100:Math.round((now-start)/(end-start)*100);
  const hr=now.getHours(),gr=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
- const qn='Q'+(Math.floor(now.getMonth()/3)+1),nx=(S.quarters[qn]||[]).find(x=>!x.d)||all.find(x=>!x.d);
+ const qn='Q'+(Math.floor(tdDate().getMonth()/3)+1),nx=(S.quarters[qn]||[]).find(x=>!x.d)||all.find(x=>!x.d);
  const R=(v,l,s,c)=>`<div class="tile"><div class="ring" style="--v:${v};--c:${c}"><b>${v}%</b></div><div class="l">${l}</div><div class="s">${s}</div></div>`;
  const w=wk(),rvDone=S.reviews[w]&&S.reviews[w].done,fam=S.family[w];
  const sh=S.shorts,nd=sh.last?addDays(sh.last,+sh.every||20):'',left=nd?dayDiff(tk,nd):null;
@@ -232,43 +237,43 @@ function rPlan(){
   +acc('v3','Hard limits',`<div class="f2">${fld('hours','Work hours / day')}${fld('risk','Money I can risk (₹)')}${fld('not','Things I will NOT do',1,1)}</div>`,0);
  if(s=='bets')h+=`<div class="card"><div class="row"><input id="nb" placeholder="Add a big bet (max 3 recommended)"><button id="ab">Add</button></div></div><div class="cols">`+
   S.bets.map((b,i)=>`<div class="card bet" style="border-left-color:${['#6c5ce7','#ff9f43','#12b886','#ff6b81'][i%4]}"><div class="row"><b>${esc(b.n)}</b><button class="x" data-xb="${i}">×</button></div><input type="range" min="0" max="100" value="${b.p||0}" data-bp="${i}"><div class="mu">${b.p||0}% done</div></div>`).join('')+`</div>`;
- if(s=='quarters'){const cq='Q'+(Math.floor(new Date().getMonth()/3)+1);
+ if(s=='quarters'){const cq='Q'+(Math.floor(tdDate().getMonth()/3)+1);
   h+=`<div class="cols">`+Object.keys(S.quarters).map(q=>{const a=S.quarters[q];return acc('q'+q,q+' · '+['Jan–Mar','Apr–Jun','Jul–Sep','Oct–Dec'][+q[1]-1],bar(pct(a))+
    a.map((x,i)=>`<div class="item ${x.d?'done':''}"><input type="checkbox" ${x.d?'checked':''} data-q="${q}" data-i="${i}"><span>${esc(x.n)}</span><button class="x" data-xq="${q}" data-i="${i}">×</button></div>`).join('')+
-   `<div class="row" style="margin-top:8px"><input placeholder="Add task" data-nq="${q}"><button data-aq="${q}">Add</button></div>`,q==cq,(q==cq?'<span class="tag">NOW</span>':'')+`<span class="pct">${pct(a)}%</span>`)}).join('')+`</div>`}
+   `<div class="row" style="margin-top:8px"><input placeholder="Add task" data-nq="${q}"><button data-aq="${q}">Add</button></div>`,q==cq,(q==cq?`<span class="tag">${inYear()?'NOW':todayKey()<Y0?'STARTS 1 JAN':'NOW'}</span>`:'')+`<span class="pct">${pct(a)}%</span>`)}).join('')+`</div>`}
  if(s=='review'){const w=wk(),r=S.reviews[w]||{},past=Object.keys(S.reviews).filter(k=>k!=w&&(S.reviews[k].won||S.reviews[k].stuck||S.reviews[k].focus)).sort().reverse().slice(0,6);
   h+=`<div class="card"><h3>Week of ${fmtD(w)}</h3><div class="f2"><div class="fl full"><label>What moved this week?</label><textarea rows="1" data-rv="won">${esc(r.won)}</textarea></div><div class="fl full"><label>What is stuck?</label><textarea rows="1" data-rv="stuck">${esc(r.stuck)}</textarea></div><div class="fl full"><label>The ONE focus for next week</label><textarea rows="1" data-rv="focus">${esc(r.focus)}</textarea></div></div><div style="margin-top:12px"><button id="rvd" class="${r.done?'g':''}">${r.done?'Review done (tap to undo)':'Mark review done'}</button></div></div>`+
   past.map(k=>{const p=S.reviews[k];return acc('r'+k,'Week of '+fmtD(k),`<div class="mu">Moved</div><div>${esc(p.won)||'-'}</div><div class="mu" style="margin-top:8px">Stuck</div><div>${esc(p.stuck)||'-'}</div><div class="mu" style="margin-top:8px">Focus</div><div>${esc(p.focus)||'-'}</div>`,0,p.done?'<span class="tag" style="background:var(--ok)">DONE</span>':'')}).join('')}
  return h}
 function rWork(){
- let h=seg('work');const s=sub.work,tk=todayKey();
+ let h=seg('work');const s=sub.work,tk=TD();
  if(s=='clients'){const cs=S.clients,paid=cs.filter(c=>c.st>=2).reduce((a,c)=>a+(+c.amt||0),0),pipe=cs.filter(c=>c.st<2).reduce((a,c)=>a+(+c.amt||0),0);
   h+=`<div class="card"><div class="stats"><div class="stat"><b>${inr(pipe)}</b><span>In pipeline</span></div><div class="stat"><b>${inr(paid)}</b><span>Paid</span></div><div class="stat"><b>${cs.filter(c=>c.st>=2).length}/${cs.length}</b><span>Paying clients</span></div></div></div>
   <div class="card"><div class="f2"><div class="fl"><label>Client / lead</label><input id="cn" placeholder="Name"></div><div class="fl"><label>Amount (₹)</label><input id="ca" class="num" inputmode="numeric" placeholder="0"></div></div><div style="margin-top:10px"><button id="ac">Add client</button></div></div><div class="cols">`+
-  cs.slice().sort((a,b)=>a.st-b.st).map(c=>`<div class="card"><div class="row"><div><b>${esc(c.n)}</b><div class="mu">${inr(c.amt)}${c.paid?' · paid '+fmtD(c.paid):''}</div></div><button class="x" data-xc="${c.id}">×</button></div><div class="chips" style="margin-top:10px">${ST.map((n,i)=>`<button class="chip s${i} ${c.st==i?'on':''}" data-cst="${c.id}|${i}">${n}</button>`).join('')}</div>${c.st<2?`<div class="fl" style="margin-top:6px"><label>Follow-up date${c.fu&&c.fu<=tk?' (due)':''}</label><input type="date" value="${c.fu||''}" data-cfu="${c.id}"></div>`:''}</div>`).join('')+`</div>`}
+  cs.slice().sort((a,b)=>a.st-b.st).map(c=>`<div class="card"><div class="row"><div><b>${esc(c.n)}</b><div class="mu">${inr(c.amt)}${c.paid?' · paid '+fmtD(c.paid):''}</div></div><button class="x" data-xc="${c.id}">×</button></div><div class="chips" style="margin-top:10px">${ST.map((n,i)=>`<button class="chip s${i} ${c.st==i?'on':''}" data-cst="${c.id}|${i}">${n}</button>`).join('')}</div>${c.st<2?`<div class="fl" style="margin-top:6px"><label>Follow-up date${c.fu&&c.fu<=tk?' (due)':''}</label><input type="date" min="${Y0}" max="${Y1}" value="${c.fu||''}" data-cfu="${c.id}"></div>`:''}</div>`).join('')+`</div>`}
  if(s=='ideas'){const sp=S.ideas.reduce((a,i)=>a+(+i.spent||0),0),c=cap(),p=Math.min(100,Math.round(sp/c*100));
   h+=`<div class="card"><h3>Test budget</h3><div class="big">${inr(sp)} <span class="mu">of ${inr(c)}</span></div><div class="bar ${sp>c?'over':''}"><i style="width:${p}%"></i></div>${sp>c?'<div class="mu" style="color:var(--pk);margin-top:6px">Over your limit. Stop and review.</div>':''}</div>
   <div class="card"><div class="f2"><div class="fl"><label>Business idea</label><input id="in" placeholder="Idea"></div><div class="fl"><label>Est. start cost (₹)</label><input id="ic" class="num" inputmode="numeric" placeholder="0"></div></div><div style="margin-top:10px"><button id="ai">Add idea</button></div></div><div class="cols">`+
   S.ideas.map(i=>`<div class="card"><div class="row"><div><b>${esc(i.n)}</b><div class="mu">Est. cost ${inr(i.cost)} · score ${i.t.filter(Boolean).length}/4</div></div><button class="x" data-xi="${i.id}">×</button></div><div class="chips" style="margin-top:10px">${TS.map((n,k)=>`<button class="chip good ${i.t[k]?'on':''}" data-it="${i.id}|${k}">${n}</button>`).join('')}</div><div class="chips" style="margin-top:10px">${VD.map((n,k)=>`<button class="chip v${k} ${i.v==k?'on':''}" data-iv="${i.id}|${k}">${n}</button>`).join('')}</div><div class="fl" style="margin-top:6px"><label>Spent so far (₹)</label><input class="num" inputmode="numeric" value="${nf(i.spent)}" data-isp="${i.id}"></div></div>`).join('')+`</div>`}
  if(s=='shorts'){const sh=S.shorts,ev=+sh.every||20,nd=sh.last?addDays(sh.last,ev):'',left=nd?dayDiff(tk,nd):null,used=left==null?0:Math.max(0,Math.min(100,Math.round((ev-left)/ev*100)));
   h+=`<div class="card hero"><div class="hi">Stickman Shorts</div><div class="big">${left==null?'Not set':left<0?'Overdue '+(-left)+' days':left==0?'Due today':left+' days left'}</div><div class="mu" style="position:relative;z-index:1">${nd?'Next session '+fmtD(nd)+' · every '+ev+' days':'Mark your last session to start the cycle'}</div><div class="bar"><i style="width:${used}%"></i></div></div>
-  <div class="card"><div class="btns"><button class="w" id="sd">Session done today</button></div><div class="f2" style="margin-top:6px"><div class="fl"><label>Last session</label><input type="date" value="${sh.last||''}" data-sl></div><div class="fl"><label>Repeat every (days)</label><input type="number" inputmode="numeric" value="${ev}" data-se></div></div><div class="mu" style="margin-top:10px">Budget about 2–3 hours per session. Batch the scripts, voice and render in one sitting.</div></div>`}
+  <div class="card"><div class="btns"><button class="w" id="sd" ${inYear()?'':'disabled'}>${inYear()?'Session done today':'Opens 1 Jan 2027'}</button></div><div class="f2" style="margin-top:6px"><div class="fl"><label>Last session</label><input type="date" min="${Y0}" max="${Y1}" value="${sh.last||''}" data-sl></div><div class="fl"><label>Repeat every (days)</label><input type="number" inputmode="numeric" value="${ev}" data-se></div></div><div class="mu" style="margin-top:10px">Budget about 2–3 hours per session. Batch the scripts, voice and render in one sitting.</div></div>`}
  return h}
 function rHabits(){
- const n=new Date(),dm=new Date(n.getFullYear(),n.getMonth()+1,0).getDate(),tk=todayKey(),w=wk(),fam=S.family[w];
- const weeks=Array.from({length:8},(_,i)=>wk(new Date(new Date(w+'T00:00').getTime()-(7-i)*7*864e5))),tot=Object.values(S.family).filter(Boolean).length;
- return `<div class="card"><div class="row"><div><b>Family block this week</b><div class="mu">One planned stretch of time with family. ${tot} week${tot==1?'':'s'} kept so far.</div></div><button class="${fam?'':'g'}" id="fam">${fam?'Done':'Mark done'}</button></div><div class="grid" style="grid-template-columns:repeat(8,1fr)">${weeks.map(x=>`<div class="d ${S.family[x]?'on':''} ${x==w?'td':''}">${x.slice(8)}</div>`).join('')}</div></div>
+ const n=tdDate(),dm=new Date(2027,n.getMonth()+1,0).getDate(),tk=TD(),w=wk(),fam=S.family[w],dd=inYear()?n.getDate():(todayKey()<Y0?0:99);
+ const weeks=Array.from({length:8},(_,i)=>wk(new Date(new Date(w+'T00:00').getTime()-(7-i)*7*864e5))).filter(x=>addDays(x,6)>=Y0),tot=Object.values(S.family).filter(Boolean).length;
+ return `<div class="card"><div class="row"><div><b>Family block this week</b><div class="mu">One planned stretch of time with family. ${tot} week${tot==1?'':'s'} kept so far.</div></div><button class="${fam?'':'g'}" id="fam" ${inYear()?'':'disabled'}>${fam?'Done':inYear()?'Mark done':'Opens 1 Jan'}</button></div><div class="grid" style="grid-template-columns:repeat(8,1fr)">${weeks.map(x=>`<div class="d ${S.family[x]?'on':''} ${x==w?'td':''}">${x.slice(8)}</div>`).join('')}</div></div>
  <div class="card"><div class="row"><input id="nh" placeholder="New daily habit"><button id="ah">Add</button></div></div><div class="cols">`+
- S.habits.map(x=>{const checked=S.log[tk]?.includes(x.id);let cells='';
-  for(let d=1;d<=dm;d++){const k=n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(d);cells+=`<div class="d ${S.log[k]?.includes(x.id)?'on':''} ${d>n.getDate()?'fut':''} ${d==n.getDate()?'td':''}">${d}</div>`}
-  let st=0;for(let q=new Date();;q.setDate(q.getDate()-1)){const k=lk(q);if(S.log[k]?.includes(x.id))st++;else if(k==tk)continue;else break}
-  return `<div class="card"><div class="row"><div><b>${esc(x.n)}</b><div class="streak">${ic('habits',13)} ${st} day streak</div></div><button class="${checked?'':'g'}" data-ht="${x.id}">${checked?'Done today':'Mark today'}</button><button class="x" data-xh="${x.id}">×</button></div><div class="grid">${cells}</div></div>`}).join('')+`</div>`}
+ S.habits.map(x=>{const checked=inYear()&&S.log[tk]?.includes(x.id);let cells='';
+  for(let d=1;d<=dm;d++){const k=2027+'-'+pad(n.getMonth()+1)+'-'+pad(d);cells+=`<div class="d ${S.log[k]?.includes(x.id)?'on':''} ${d>dd?'fut':''} ${d==dd?'td':''}">${d}</div>`}
+  let st=0;if(inYear())for(let q=new Date();;q.setDate(q.getDate()-1)){const k=lk(q);if(S.log[k]?.includes(x.id))st++;else if(k==tk)continue;else break}
+  return `<div class="card"><div class="row"><div><b>${esc(x.n)}</b><div class="streak">${ic('habits',13)} ${st} day streak</div></div><button class="${checked?'':'g'}" data-ht="${x.id}" ${inYear()?'':'disabled'}>${checked?'Done today':inYear()?'Mark today':'Opens 1 Jan'}</button><button class="x" data-xh="${x.id}">×</button></div><div class="grid">${cells}</div></div>`}).join('')+`</div>`}
 function rMoney(){
- const cp=clientPaid(),tm=S.money.reduce((a,x)=>a+(+x.t||0),0),am=S.money.reduce((a,x,i)=>a+eff(i,cp),0),cm=new Date().getMonth();
- const goal=+S.save.goal||0,now=+S.save.now||0,sp=goal?Math.min(100,Math.round(now/goal*100)):0,ml=new Date().getFullYear()==2027?Math.max(1,12-cm):12,need=goal>now?Math.ceil((goal-now)/ml):0;
+ const cp=clientPaid(),tm=S.money.reduce((a,x)=>a+(+x.t||0),0),am=S.money.reduce((a,x,i)=>a+eff(i,cp),0),cm=tdDate().getMonth();
+ const goal=+S.save.goal||0,now=+S.save.now||0,sp=goal?Math.min(100,Math.round(now/goal*100)):0,ml=Math.max(1,12-cm),need=goal>now?Math.ceil((goal-now)/ml):0;
  return `<div class="card hero"><div class="hi">Earned so far</div><div class="big">${inr(am)}</div><div class="mu" style="position:relative;z-index:1">of ${inr(tm)} planned for 2027</div>${bar(tm?Math.min(100,am/tm*100):0)}</div>
  <div class="card"><h3>Savings goal</h3><div class="row" style="align-items:flex-end"><div><div class="big">${sp}%</div><div class="mu">${goal?(goal>now?inr(goal-now)+' to go':'Goal reached'):'Set a goal'}</div></div></div>${bar(sp)}<div class="f2" style="margin-top:6px"><div class="fl"><label>Saved so far (₹)</label><input class="num" inputmode="numeric" value="${nf(S.save.now)}" data-sv="now"></div><div class="fl"><label>Goal (₹)</label><input class="num" inputmode="numeric" value="${nf(S.save.goal)}" data-sv="goal"></div></div>${need?`<div class="mu" style="margin-top:10px">Save about ${inr(need)} a month for ${ml} month${ml>1?'s':''} to reach it.</div>`:''}</div>
- <div class="card"><h3>Target vs actual (₹)</h3><div class="mu" style="margin:-4px 0 10px">Paid clients fill the actual automatically. Type a number to override a month.</div><div class="mg">`+S.money.map((r,i)=>`<div class="mt ${i==cm?'cur':''}"><span class="m">${MONTHS[i]}</span><input class="num" inputmode="numeric" placeholder="Target" value="${nf(r.t)}" data-mt="${i}"><input class="num" inputmode="numeric" placeholder="${cp[i]?inr(cp[i]):'Actual'}" value="${nf(r.a)}" data-ma="${i}"></div>`).join('')+`</div></div>`}
+ <div class="card"><h3>Target vs actual (₹)</h3><div class="mu" style="margin:-4px 0 10px">Paid clients fill the actual automatically. Type a number to override a month.</div><div class="mg">`+S.money.map((r,i)=>`<div class="mt ${i==cm&&inYear()?'cur':''}"><span class="m">${MONTHS[i]}</span><input class="num" inputmode="numeric" placeholder="Target" value="${nf(r.t)}" data-mt="${i}"><input class="num" inputmode="numeric" placeholder="${cp[i]?inr(cp[i]):'Actual'}" value="${nf(r.a)}" data-ma="${i}"></div>`).join('')+`</div></div>`}
 function rMore(){return `<div class="card"><h3>Notes</h3><textarea id="notes" rows="3">${esc(S.notes)}</textarea></div>
  <div class="card"><h3>Backup</h3><div class="mu" style="margin:0 0 12px">${lb()}</div><div class="btns"><button class="w" id="shr">Share / Save to Drive</button><button class="g w" id="rem">${remOn()?'Weekly reminder: ON (tap to turn off)':'Turn on weekly reminder'}</button><button class="g" id="exp">Export file</button><button class="g" id="imp">Import</button></div><div class="mu" style="margin-top:10px">Data is stored only on this device. Share sends the backup to Drive, WhatsApp or email. Export saves a file to Downloads.</div><input type="file" id="f" class="hide" accept=".json"></div>`}
 
@@ -294,8 +299,8 @@ document.addEventListener('click',e=>{
  if(ds.xq){S.quarters[ds.xq].splice(ds.i,1);save();render()}
  if(id=='ah'){const v=document.getElementById('nh').value.trim();if(v){S.habits.push({id:Date.now()+'',n:v});save();render()}}
  if(ds.xh){S.habits=S.habits.filter(x=>x.id!=ds.xh);save();render()}
- if(ds.ht){const k=todayKey();S.log[k]=S.log[k]||[];const i=S.log[k].indexOf(ds.ht);i<0?S.log[k].push(ds.ht):S.log[k].splice(i,1);save();render()}
- if(id=='fam'){const w=wk();S.family[w]=!S.family[w];save();render()}
+ if(ds.ht){if(!inYear())return;const k=todayKey();S.log[k]=S.log[k]||[];const i=S.log[k].indexOf(ds.ht);i<0?S.log[k].push(ds.ht):S.log[k].splice(i,1);save();render()}
+ if(id=='fam'){if(!inYear())return;const w=wk();S.family[w]=!S.family[w];save();render()}
  if(id=='rvd'){const w=wk();S.reviews[w]=S.reviews[w]||{};S.reviews[w].done=!S.reviews[w].done;save();render()}
  if(id=='ac'){const n=document.getElementById('cn').value.trim();if(n){S.clients.push({id:Date.now()+'',n,amt:+rawv(document.getElementById('ca'))||0,st:0,fu:'',paid:''});save();render()}}
  if(ds.cst){const[i,n]=ds.cst.split('|'),c=S.clients.find(x=>x.id==i);c.st=+n;if(c.st>=2){if(!c.paid)c.paid=todayKey();c.fu=''}else c.paid='';save();render()}
@@ -304,7 +309,7 @@ document.addEventListener('click',e=>{
  if(ds.it){const[i,k]=ds.it.split('|'),x=S.ideas.find(y=>y.id==i);x.t[+k]=x.t[+k]?0:1;save();render()}
  if(ds.iv){const[i,k]=ds.iv.split('|');S.ideas.find(y=>y.id==i).v=+k;save();render()}
  if(ds.xi){S.ideas=S.ideas.filter(x=>x.id!=ds.xi);save();render()}
- if(id=='sd'){S.shorts.last=todayKey();save();render()}
+ if(id=='sd'){if(!inYear())return;S.shorts.last=todayKey();save();render()}
  if(id=='exp')dl();
  if(id=='shr')shareBackup();
  if(id=='rem')remOn()?disableRem():enableRem();
