@@ -158,9 +158,11 @@ if(!localStorage.getItem('ins27'))localStorage.setItem('ins27',new Date().toISOS
 const bfile=()=>new File([JSON.stringify(S)],'compass2027-backup-'+todayKey()+'.json',{type:'application/json'});
 const mark=()=>{localStorage.setItem('lb27',new Date().toISOString());putMeta()};
 function lb(){const v=localStorage.getItem('lb27');if(!v)return 'No backup yet. Make one now.';const d=Math.floor((Date.now()-new Date(v))/864e5);return 'Last backup: '+(d<1?'today':d+' day'+(d>1?'s':'')+' ago')+(d>=7?'. Time for a new one.':'.')}
-async function shareBackup(){const f=bfile();
+async function shareBackup(){
+ const json=JSON.stringify(S),f=new File([json],'compass2027-backup-'+todayKey()+'.txt',{type:'text/plain'});
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'2027 Compass backup'});mark();render();return}}catch(e){if(e.name=='AbortError')return}
- dl();alert('Sharing is not available here, so the backup was saved to Downloads instead.')}
+ try{if(navigator.share){await navigator.share({title:'2027 Compass backup',text:json});mark();render();return}}catch(e){if(e.name=='AbortError')return}
+ dl();alert('Sharing is not supported on this device or browser, so the backup was saved to Downloads instead.')}
 function dl(){const f=bfile(),a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();mark();render()}
 async function putMeta(){try{const c=await caches.open('meta27');await c.put('./meta.json',new Response(JSON.stringify({lb:localStorage.getItem('lb27')||localStorage.getItem('ins27'),on:localStorage.getItem('rem27')=='1',n:+localStorage.getItem('nt27')||0})))}catch(e){}}
 const due=()=>(Date.now()-new Date(localStorage.getItem('lb27')||localStorage.getItem('ins27')))>=7*864e5;
@@ -293,7 +295,7 @@ function rMoney(){let h=seg('money');const s=sub.money;
   <div class="card"><h3>Extra investments</h3><div class="f2"><div class="fl"><label>Amount (₹)</label><input id="ea" class="num" inputmode="numeric" placeholder="0"></div><div class="fl"><label>Note</label><input id="en" placeholder="Lump sum, bonus..."></div></div><div style="margin:10px 0"><button id="ae">Add extra</button></div>${p.extra.map(x=>`<div class="srow"><div class="lt"><b>${inr(x.amt)}</b> <span class="mu">${esc(x.n)} · ${fmtD(x.d)}</span></div><button class="x" data-xe="${x.id}">×</button></div>`).join('')}</div>`}
  return h}
 function rMore(){return `<div class="card"><h3>Notes</h3><textarea id="notes" rows="3">${esc(S.notes)}</textarea></div>
- <div class="card"><h3>Backup</h3><div class="mu" style="margin:0 0 12px">${lb()}</div><div class="btns"><button class="w" id="shr">Share / Save to Drive</button><button class="g w" id="rem">${remOn()?'Weekly reminder: ON (tap to turn off)':'Turn on weekly reminder'}</button><button class="g" id="exp">Export file</button><button class="g" id="imp">Import</button></div><div class="mu" style="margin-top:10px">Data is stored only on this device. Share sends the backup to Drive, WhatsApp or email. Export saves a file to Downloads.</div><input type="file" id="f" class="hide" accept=".json"></div>`}
+ <div class="card"><h3>Backup</h3><div class="mu" style="margin:0 0 12px">${lb()}</div><div class="btns"><button class="w" id="shr">Share / Save to Drive</button><button class="g w" id="rem">${remOn()?'Weekly reminder: ON (tap to turn off)':'Turn on weekly reminder'}</button><button class="g" id="exp">Export file</button><button class="g" id="imp">Import</button></div><div class="mu" style="margin-top:10px">Data is stored only on this device. Share sends the backup to Drive, WhatsApp or email. Export saves a file to Downloads.</div><input type="file" id="f" class="hide"></div>`}
 
 function render(){
  const now=new Date(),start=new Date(2027,0,1),end=new Date(2027,11,31);
