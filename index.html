@@ -37,18 +37,18 @@ textarea{min-height:74px;resize:vertical}
 button{background:linear-gradient(135deg,var(--p),#8b7cf6);color:#fff;border:0;border-radius:14px;padding:11px 16px;font:700 14px inherit;cursor:pointer;box-shadow:0 4px 12px rgba(108,92,231,.25);transition:.15s}
 button:active{transform:scale(.96)}
 button.g{background:#fff;color:var(--p);border:1.5px solid var(--line);box-shadow:none}
-button.x{background:transparent;color:#c3c0d6;padding:2px 8px;font-size:22px;box-shadow:none}
+button.x{font-family:inherit;background:transparent;color:#c3c0d6;padding:2px 8px;font-size:22px;box-shadow:none}
 .row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row>button,.row>.fix{flex:0 0 auto}
 .bar{height:8px;background:#efedfb;border-radius:8px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),#63e6be);border-radius:8px;transition:width .3s}
 nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:696px;margin:auto;display:flex;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:26px;padding:6px;box-shadow:0 10px 30px rgba(60,40,140,.16)}
 nav button{flex:1;background:none;color:var(--mu);border-radius:20px;padding:8px 2px;font-size:10.5px;box-shadow:none;font-weight:700}
 nav button.on{background:linear-gradient(135deg,#efeaff,#ffeaf0);color:var(--p)}
-nav button b{display:block;font-size:19px;font-weight:400;line-height:1.2}
+nav button b{display:flex;justify-content:center;font-weight:400;line-height:1;margin-bottom:3px}
 .item{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .item:last-of-type{border:0}
 .item input[type=checkbox]{appearance:none;width:24px;height:24px;flex:0 0 24px;padding:0;border-radius:8px;border:2px solid #cfcbe8;background:#fff;display:grid;place-items:center;box-shadow:none}
 .item input[type=checkbox]:checked{background:var(--ok);border-color:var(--ok)}
-.item input[type=checkbox]:checked:after{content:"✓";color:#fff;font-size:14px;font-weight:800}
+.item input[type=checkbox]:checked{background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/16px no-repeat}
 .item.done span{text-decoration:line-through;color:var(--mu)}.item span{flex:1}
 .qh{display:flex;justify-content:space-between;align-items:center}
 .tag{background:var(--p);color:#fff;font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;letter-spacing:.5px}
@@ -59,17 +59,17 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:26px;height:26px;b
 .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
 .d{aspect-ratio:1;border-radius:10px;background:#f4f2fc;font-size:11px;font-weight:600;color:#a7a4c0;display:flex;align-items:center;justify-content:center}
 .d.on{background:linear-gradient(135deg,var(--ok),#38d9a9);color:#fff}.d.fut{opacity:.4}.d.td{outline:2px solid var(--p)}
-.streak{font-size:12px;color:var(--am);font-weight:800}
+.streak{font-size:12px;color:var(--am);font-weight:800;display:flex;align-items:center;gap:3px}.ic{display:block}
 .mrow{display:grid;grid-template-columns:38px 1fr 1fr;gap:8px;align-items:center;margin:8px 0}
 .mrow.cur .m{color:var(--p)}.m{font-weight:800;font-size:13px}
 .mrow input{padding:9px 11px}
 .big{font-size:32px;font-weight:800;letter-spacing:-1px}.mu{color:var(--mu);font-size:13px}
-.next{display:flex;gap:12px;align-items:center}.next .em{font-size:28px}
+.next{display:flex;gap:12px;align-items:center}.next .em{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,#fff1de,#ffe0ea);color:var(--am);display:grid;place-items:center;flex:0 0 48px}
 .hide{display:none}
 </style>
 </head>
 <body>
-<header><h1>2027 <span>Compass</span> ✨</h1><div class="sub" id="days"></div></header>
+<header><h1>2027 <span>Compass</span></h1><div class="sub" id="days"></div></header>
 <main id="m"></main>
 <nav id="nav"></nav>
 <script>
@@ -79,8 +79,21 @@ let S=Object.assign({},D0,JSON.parse(localStorage.getItem(KEY)||'{}'));
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 const $=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const IC={
+home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>',
+vision:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+bets:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
+plan:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/>',
+habits:'<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.3 1 2 2 2-.5-2.5 0-5 1-8z"/>',
+money:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><path d="M15.5 14.5h2"/>',
+more:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+bolt:'<path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/>',
+spark:'<path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z"/>',
+check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4.5a3 3 0 0 0 3.5 4M16 6h3.5a3 3 0 0 1-3.5 4M12 13v4M8.5 20h7M10 17h4"/>'};
+const ic=(n,s=22,c='')=>`<svg class="ic ${c}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const TABS=[['home','🏠','Home'],['vision','🔭','Vision'],['bets','🎯','Bets'],['plan','🗓️','Quarters'],['habits','🔥','Habits'],['money','💰','Money'],['more','⚙️','More']];
+const TABS=[['home','home','Home'],['vision','vision','Vision'],['bets','bets','Bets'],['plan','plan','Quarters'],['habits','habits','Habits'],['money','money','Money'],['more','more','More']];
 let tab=localStorage.getItem('tab27')||'home';
 const pct=a=>a.length?Math.round(a.filter(x=>x.d).length/a.length*100):0;
 const bar=p=>`<div class="bar"><i style="width:${p}%"></i></div>`;
@@ -90,7 +103,7 @@ function render(){
  const y=2027,now=new Date(),start=new Date(y,0,1),end=new Date(y,11,31);
  const dl=now<start?Math.ceil((start-now)/864e5)+' days until 2027':now>end?'2027 is complete':'Day '+(Math.floor((now-start)/864e5)+1)+' of 365';
  document.getElementById('days').textContent=dl;
- document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${t[0]==tab?'on':''}" data-t="${t[0]}"><b>${t[1]}</b>${t[2]}</button>`).join('');
+ document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${t[0]==tab?'on':''}" data-t="${t[0]}"><b>${ic(t[1],22)}</b>${t[2]}</button>`).join('');
  const m=document.getElementById('m');let h='';
  if(tab=='home'){
   const all=Object.values(S.quarters).flat(),tm=S.money.reduce((a,x)=>a+(+x.t||0),0),am=S.money.reduce((a,x)=>a+(+x.a||0),0);
@@ -101,9 +114,9 @@ function render(){
   const hr=now.getHours(),gr=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
   const qn='Q'+(Math.floor(now.getMonth()/3)+1),nx=(S.quarters[qn]||[]).find(x=>!x.d)||Object.values(S.quarters).flat().find(x=>!x.d);
   const R=(v,l,s,c)=>`<div class="tile"><div class="ring" style="--v:${v};--c:${c}"><b>${v}%</b></div><div class="l">${l}</div><div class="s">${s}</div></div>`;
-  h=`<div class="card hero"><div class="hi">${gr} 👋</div><div class="goal">${esc(S.vision.money||'Set your vision in the Vision tab')}</div><div class="yr"><i style="width:${yp}%"></i></div><div class="mu" style="margin-top:6px;position:relative;z-index:1">Year progress ${yp}%</div></div>
+  h=`<div class="card hero"><div class="hi">${gr}</div><div class="goal">${esc(S.vision.money||'Set your vision in the Vision tab')}</div><div class="yr"><i style="width:${yp}%"></i></div><div class="mu" style="margin-top:6px;position:relative;z-index:1">Year progress ${yp}%</div></div>
   <div class="tiles">${R(bp,'Big bets',S.bets.length+' active','#6c5ce7')}${R(pct(all),'Quarter tasks',all.filter(x=>x.d).length+'/'+all.length+' done','#12b886')}${R(hp,'Habits today',hd+'/'+S.habits.length,'#ff9f43')}${R(mp,'Money','₹'+am.toLocaleString('en-IN')+' earned','#ff6b81')}</div>
-  <div class="card"><h3>Up next</h3><div class="next"><div class="em">⚡</div><div><b>${nx?esc(nx.n):'All tasks done 🎉'}</b><div class="mu">${nx?'Open Quarters to tick it off':'Add new tasks in Quarters'}</div></div></div></div>`;
+  <div class="card"><h3>Up next</h3><div class="next"><div class="em">${ic('bolt',28)}</div><div><b>${nx?esc(nx.n):'All tasks done'}</b><div class="mu">${nx?'Open Quarters to tick it off':'Add new tasks in Quarters'}</div></div></div></div>`;
  }
  if(tab=='vision'){
   h=`<div class="card"><h3>End of 2027 picture</h3>${fld('money','Savings by year end (₹)')}${fld('income','Monthly income I want (₹)')}${fld('work','What I am mainly doing',1)}${fld('health','Health',1)}${fld('family','Family / relationships',1)}${fld('free','Free time / travel / learning',1)}</div>
@@ -125,7 +138,7 @@ function render(){
   S.habits.map(x=>{const checked=S.log[tk]?.includes(x.id);let cells='';
    for(let d=1;d<=dm;d++){const k=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');cells+=`<div class="d ${S.log[k]?.includes(x.id)?'on':''} ${d>n.getDate()?'fut':''} ${d==n.getDate()?'td':''}">${d}</div>`}
    let st=0;for(let q=new Date();;q.setDate(q.getDate()-1)){const k=q.toISOString().slice(0,10);if(S.log[k]?.includes(x.id))st++;else if(k==tk)continue;else break}
-   return `<div class="card"><div class="row"><div><b>${esc(x.n)}</b><div class="streak">🔥 ${st} day streak</div></div><button class="${checked?'':'g'}" data-ht="${x.id}">${checked?'Done today ✓':'Mark today'}</button><button class="x" data-xh="${x.id}">×</button></div><div class="grid">${cells}</div></div>`}).join('');
+   return `<div class="card"><div class="row"><div><b>${esc(x.n)}</b><div class="streak">${ic('habits',13)} ${st} day streak</div></div><button class="${checked?'':'g'}" data-ht="${x.id}">${checked?'Done today':'Mark today'}</button><button class="x" data-xh="${x.id}">×</button></div><div class="grid">${cells}</div></div>`}).join('');
  }
  if(tab=='money'){
   const tm=S.money.reduce((a,x)=>a+(+x.t||0),0),am=S.money.reduce((a,x)=>a+(+x.a||0),0),cm=new Date().getMonth();
