@@ -3,45 +3,73 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f1115">
+<meta name="theme-color" content="#f7f5ff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>2027 Compass</title>
 <style>
-:root{--bg:#0f1115;--card:#181b22;--line:#262a34;--tx:#eceef3;--mu:#8b93a5;--ac:#f5b942;--ok:#3ecf8e}
+:root{--bg:#f7f5ff;--card:#fff;--line:#ebe8f7;--tx:#1f1d33;--mu:#7b7894;--p:#6c5ce7;--p2:#a29bfe;--am:#ff9f43;--ok:#12b886;--pk:#ff6b81;--sh:0 6px 20px rgba(108,92,231,.09)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,Segoe UI,Roboto,sans-serif;padding-bottom:76px}
-header{padding:calc(14px + env(safe-area-inset-top)) 16px 8px}
-h1{margin:0;font-size:22px}h1 span{color:var(--ac)}
-.sub{color:var(--mu);font-size:13px}
-main{padding:8px 16px 24px;max-width:720px;margin:auto}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
-.card h3{margin:0 0 8px;font-size:15px;color:var(--ac)}
-label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
-input,textarea,select{width:100%;background:#0f1115;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
-textarea{min-height:70px;resize:vertical}
-button{background:var(--ac);color:#1a1300;border:0;border-radius:10px;padding:10px 14px;font:600 14px inherit;cursor:pointer}
-button.g{background:transparent;color:var(--mu);border:1px solid var(--line)}
-button.x{background:transparent;color:#e66;padding:4px 8px;font-size:18px}
-.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row>button{flex:0 0 auto}
-.bar{height:8px;background:#0f1115;border-radius:8px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--ok);width:0}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#12151b;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;background:none;color:var(--mu);border-radius:0;padding:12px 2px;font-size:11px}
-nav button.on{color:var(--ac)}
-nav button b{display:block;font-size:20px;font-weight:400}
-.item{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.item:last-child{border:0}.item input[type=checkbox]{width:22px;height:22px;flex:0 0 22px}
+html{color-scheme:light}
+body{margin:0;background:radial-gradient(1200px 500px at 50% -150px,#e9e4ff 0%,transparent 70%),var(--bg);color:var(--tx);font:16px/1.45 "Segoe UI",system-ui,Roboto,sans-serif;padding-bottom:96px;min-height:100vh}
+header{padding:calc(18px + env(safe-area-inset-top)) 18px 4px;max-width:720px;margin:auto}
+h1{margin:0;font-size:26px;letter-spacing:-.5px;font-weight:800}h1 span{background:linear-gradient(90deg,var(--p),var(--pk));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mu);font-size:13px;font-weight:600}
+main{padding:6px 16px 24px;max-width:720px;margin:auto;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0;box-shadow:var(--sh)}
+.card h3{margin:0 0 10px;font-size:13px;letter-spacing:.8px;text-transform:uppercase;color:var(--mu);font-weight:700}
+.hero{background:linear-gradient(135deg,#ffe9d6 0%,#f0e9ff 55%,#e4f1ff 100%);border:0;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.55)}
+.hero .hi{font-size:13px;font-weight:700;color:var(--p)}
+.hero .goal{font-size:20px;font-weight:800;line-height:1.25;margin:6px 0 12px;position:relative;z-index:1;letter-spacing:-.3px}
+.yr{height:10px;background:rgba(255,255,255,.8);border-radius:10px;overflow:hidden}.yr i{display:block;height:100%;background:linear-gradient(90deg,var(--p),var(--pk));border-radius:10px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.ring{--c:var(--p);width:84px;height:84px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--v)*1%),#efedfb 0);display:grid;place-items:center}
+.ring b{width:64px;height:64px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:18px;font-weight:800}
+.tile .l{font-size:13px;font-weight:700}.tile .s{font-size:12px;color:var(--mu)}
+label{display:block;font-size:12px;font-weight:700;color:var(--mu);margin:12px 0 5px}
+input,textarea{width:100%;background:#faf9ff;color:var(--tx);border:1.5px solid var(--line);border-radius:14px;padding:11px 13px;font:inherit;outline:0;transition:.15s}
+input:focus,textarea:focus{border-color:var(--p2);background:#fff;box-shadow:0 0 0 4px rgba(108,92,231,.1)}
+textarea{min-height:74px;resize:vertical}
+button{background:linear-gradient(135deg,var(--p),#8b7cf6);color:#fff;border:0;border-radius:14px;padding:11px 16px;font:700 14px inherit;cursor:pointer;box-shadow:0 4px 12px rgba(108,92,231,.25);transition:.15s}
+button:active{transform:scale(.96)}
+button.g{background:#fff;color:var(--p);border:1.5px solid var(--line);box-shadow:none}
+button.x{background:transparent;color:#c3c0d6;padding:2px 8px;font-size:22px;box-shadow:none}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row>button,.row>.fix{flex:0 0 auto}
+.bar{height:8px;background:#efedfb;border-radius:8px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),#63e6be);border-radius:8px;transition:width .3s}
+nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:696px;margin:auto;display:flex;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:26px;padding:6px;box-shadow:0 10px 30px rgba(60,40,140,.16)}
+nav button{flex:1;background:none;color:var(--mu);border-radius:20px;padding:8px 2px;font-size:10.5px;box-shadow:none;font-weight:700}
+nav button.on{background:linear-gradient(135deg,#efeaff,#ffeaf0);color:var(--p)}
+nav button b{display:block;font-size:19px;font-weight:400;line-height:1.2}
+.item{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.item:last-of-type{border:0}
+.item input[type=checkbox]{appearance:none;width:24px;height:24px;flex:0 0 24px;padding:0;border-radius:8px;border:2px solid #cfcbe8;background:#fff;display:grid;place-items:center;box-shadow:none}
+.item input[type=checkbox]:checked{background:var(--ok);border-color:var(--ok)}
+.item input[type=checkbox]:checked:after{content:"✓";color:#fff;font-size:14px;font-weight:800}
 .item.done span{text-decoration:line-through;color:var(--mu)}.item span{flex:1}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:8px}
-.d{aspect-ratio:1;border-radius:8px;background:#0f1115;border:1px solid var(--line);font-size:11px;color:var(--mu);display:flex;align-items:center;justify-content:center}
-.d.on{background:var(--ok);color:#06251a;border-color:var(--ok)}.d.fut{opacity:.35}
-.big{font-size:34px;font-weight:700}.mu{color:var(--mu);font-size:13px}
+.qh{display:flex;justify-content:space-between;align-items:center}
+.tag{background:var(--p);color:#fff;font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;letter-spacing:.5px}
+.pct{font-weight:800;color:var(--p)}
+.bet{border-left:6px solid var(--p)}
+input[type=range]{padding:0;height:8px;border:0;border-radius:8px;background:#efedfb;appearance:none;margin:12px 0 6px;box-shadow:none}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:4px solid var(--p);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.d{aspect-ratio:1;border-radius:10px;background:#f4f2fc;font-size:11px;font-weight:600;color:#a7a4c0;display:flex;align-items:center;justify-content:center}
+.d.on{background:linear-gradient(135deg,var(--ok),#38d9a9);color:#fff}.d.fut{opacity:.4}.d.td{outline:2px solid var(--p)}
+.streak{font-size:12px;color:var(--am);font-weight:800}
+.mrow{display:grid;grid-template-columns:38px 1fr 1fr;gap:8px;align-items:center;margin:8px 0}
+.mrow.cur .m{color:var(--p)}.m{font-weight:800;font-size:13px}
+.mrow input{padding:9px 11px}
+.big{font-size:32px;font-weight:800;letter-spacing:-1px}.mu{color:var(--mu);font-size:13px}
+.next{display:flex;gap:12px;align-items:center}.next .em{font-size:28px}
 .hide{display:none}
 </style>
 </head>
 <body>
-<header><h1>2027 <span>Compass</span></h1><div class="sub" id="days"></div></header>
+<header><h1>2027 <span>Compass</span> ✨</h1><div class="sub" id="days"></div></header>
 <main id="m"></main>
 <nav id="nav"></nav>
 <script>
@@ -52,7 +80,7 @@ const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 const $=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const TABS=[['home','◎','Home'],['vision','✦','Vision'],['bets','★','Bets'],['plan','▦','Quarters'],['habits','✔','Habits'],['money','₹','Money'],['more','☰','More']];
+const TABS=[['home','🏠','Home'],['vision','🔭','Vision'],['bets','🎯','Bets'],['plan','🗓️','Quarters'],['habits','🔥','Habits'],['money','💰','Money'],['more','⚙️','More']];
 let tab=localStorage.getItem('tab27')||'home';
 const pct=a=>a.length?Math.round(a.filter(x=>x.d).length/a.length*100):0;
 const bar=p=>`<div class="bar"><i style="width:${p}%"></i></div>`;
@@ -67,11 +95,15 @@ function render(){
  if(tab=='home'){
   const all=Object.values(S.quarters).flat(),tm=S.money.reduce((a,x)=>a+(+x.t||0),0),am=S.money.reduce((a,x)=>a+(+x.a||0),0);
   const tk=todayKey(),hd=S.habits.filter(x=>S.log[tk]?.includes(x.id)).length;
-  h=`<div class="card"><h3>Top goal</h3><div>${esc(S.vision.money||'Set your vision in the Vision tab')}</div></div>
-  <div class="card"><h3>Big bets</h3><div class="big">${S.bets.length?Math.round(S.bets.reduce((a,b)=>a+(+b.p||0),0)/S.bets.length):0}%</div>${bar(S.bets.length?S.bets.reduce((a,b)=>a+(+b.p||0),0)/S.bets.length:0)}<div class="mu">${S.bets.length} bets</div></div>
-  <div class="card"><h3>Quarter tasks</h3><div class="big">${pct(all)}%</div>${bar(pct(all))}<div class="mu">${all.filter(x=>x.d).length}/${all.length} done</div></div>
-  <div class="card"><h3>Habits today</h3><div class="big">${hd}/${S.habits.length}</div></div>
-  <div class="card"><h3>Money</h3><div class="big">₹${am.toLocaleString('en-IN')}</div><div class="mu">of ₹${tm.toLocaleString('en-IN')} planned</div></div>`;
+  const bp=S.bets.length?Math.round(S.bets.reduce((a,b)=>a+(+b.p||0),0)/S.bets.length):0;
+  const hp=S.habits.length?Math.round(hd/S.habits.length*100):0,mp=tm?Math.min(100,Math.round(am/tm*100)):0;
+  const yp=now<start?0:now>end?100:Math.round((now-start)/(end-start)*100);
+  const hr=now.getHours(),gr=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
+  const qn='Q'+(Math.floor(now.getMonth()/3)+1),nx=(S.quarters[qn]||[]).find(x=>!x.d)||Object.values(S.quarters).flat().find(x=>!x.d);
+  const R=(v,l,s,c)=>`<div class="tile"><div class="ring" style="--v:${v};--c:${c}"><b>${v}%</b></div><div class="l">${l}</div><div class="s">${s}</div></div>`;
+  h=`<div class="card hero"><div class="hi">${gr} 👋</div><div class="goal">${esc(S.vision.money||'Set your vision in the Vision tab')}</div><div class="yr"><i style="width:${yp}%"></i></div><div class="mu" style="margin-top:6px;position:relative;z-index:1">Year progress ${yp}%</div></div>
+  <div class="tiles">${R(bp,'Big bets',S.bets.length+' active','#6c5ce7')}${R(pct(all),'Quarter tasks',all.filter(x=>x.d).length+'/'+all.length+' done','#12b886')}${R(hp,'Habits today',hd+'/'+S.habits.length,'#ff9f43')}${R(mp,'Money','₹'+am.toLocaleString('en-IN')+' earned','#ff6b81')}</div>
+  <div class="card"><h3>Up next</h3><div class="next"><div class="em">⚡</div><div><b>${nx?esc(nx.n):'All tasks done 🎉'}</b><div class="mu">${nx?'Open Quarters to tick it off':'Add new tasks in Quarters'}</div></div></div></div>`;
  }
  if(tab=='vision'){
   h=`<div class="card"><h3>End of 2027 picture</h3>${fld('money','Savings by year end (₹)')}${fld('income','Monthly income I want (₹)')}${fld('work','What I am mainly doing',1)}${fld('health','Health',1)}${fld('family','Family / relationships',1)}${fld('free','Free time / travel / learning',1)}</div>
@@ -80,10 +112,10 @@ function render(){
  }
  if(tab=='bets'){
   h=`<div class="card"><h3>Big bets (max 3 recommended)</h3><div class="row"><input id="nb" placeholder="New bet"><button id="ab">Add</button></div></div>`+
-  S.bets.map((b,i)=>`<div class="card"><div class="row"><b>${esc(b.n)}</b><button class="x" data-xb="${i}">×</button></div><input type="range" min="0" max="100" value="${b.p||0}" data-bp="${i}"><div class="mu">${b.p||0}% done</div></div>`).join('');
+  S.bets.map((b,i)=>`<div class="card bet" style="border-left-color:${['#6c5ce7','#ff9f43','#12b886','#ff6b81'][i%4]}"><div class="row"><b>${esc(b.n)}</b><button class="x" data-xb="${i}">×</button></div><input type="range" min="0" max="100" value="${b.p||0}" data-bp="${i}"><div class="mu">${b.p||0}% done</div></div>`).join('');
  }
  if(tab=='plan'){
-  h=Object.keys(S.quarters).map(q=>{const a=S.quarters[q];return `<div class="card"><h3>${q} · ${pct(a)}%</h3>${bar(pct(a))}`+
+  h=Object.keys(S.quarters).map(q=>{const a=S.quarters[q];return `<div class="card"><div class="qh"><h3 style="margin:0">${q} · ${['Jan–Mar','Apr–Jun','Jul–Sep','Oct–Dec'][+q[1]-1]}</h3>${q=='Q'+(Math.floor(new Date().getMonth()/3)+1)?'<span class="tag">NOW</span>':''}<span class="pct">${pct(a)}%</span></div>${bar(pct(a))}`+
    a.map((x,i)=>`<div class="item ${x.d?'done':''}"><input type="checkbox" ${x.d?'checked':''} data-q="${q}" data-i="${i}"><span>${esc(x.n)}</span><button class="x" data-xq="${q}" data-i="${i}">×</button></div>`).join('')+
    `<div class="row" style="margin-top:8px"><input placeholder="Add task" data-nq="${q}"><button data-aq="${q}">Add</button></div></div>`}).join('');
  }
@@ -91,11 +123,14 @@ function render(){
   const n=new Date(),dm=new Date(n.getFullYear(),n.getMonth()+1,0).getDate(),tk=todayKey();
   h=`<div class="card"><div class="row"><input id="nh" placeholder="New daily habit"><button id="ah">Add</button></div></div>`+
   S.habits.map(x=>{const checked=S.log[tk]?.includes(x.id);let cells='';
-   for(let d=1;d<=dm;d++){const k=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');cells+=`<div class="d ${S.log[k]?.includes(x.id)?'on':''} ${d>n.getDate()?'fut':''}">${d}</div>`}
-   return `<div class="card"><div class="row"><b>${esc(x.n)}</b><button class="${checked?'':'g'}" data-ht="${x.id}">${checked?'Done today ✓':'Mark today'}</button><button class="x" data-xh="${x.id}">×</button></div><div class="grid">${cells}</div></div>`}).join('');
+   for(let d=1;d<=dm;d++){const k=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');cells+=`<div class="d ${S.log[k]?.includes(x.id)?'on':''} ${d>n.getDate()?'fut':''} ${d==n.getDate()?'td':''}">${d}</div>`}
+   let st=0;for(let q=new Date();;q.setDate(q.getDate()-1)){const k=q.toISOString().slice(0,10);if(S.log[k]?.includes(x.id))st++;else if(k==tk)continue;else break}
+   return `<div class="card"><div class="row"><div><b>${esc(x.n)}</b><div class="streak">🔥 ${st} day streak</div></div><button class="${checked?'':'g'}" data-ht="${x.id}">${checked?'Done today ✓':'Mark today'}</button><button class="x" data-xh="${x.id}">×</button></div><div class="grid">${cells}</div></div>`}).join('');
  }
  if(tab=='money'){
-  h=`<div class="card"><h3>Monthly target vs actual (₹)</h3>`+S.money.map((r,i)=>`<div class="row" style="margin:6px 0"><span style="flex:0 0 40px">${MONTHS[i]}</span><input type="number" inputmode="numeric" placeholder="Target" value="${r.t}" data-mt="${i}"><input type="number" inputmode="numeric" placeholder="Actual" value="${r.a}" data-ma="${i}"></div>`).join('')+`</div>`;
+  const tm=S.money.reduce((a,x)=>a+(+x.t||0),0),am=S.money.reduce((a,x)=>a+(+x.a||0),0),cm=new Date().getMonth();
+  h=`<div class="card hero"><div class="hi">Earned so far</div><div class="big">₹${am.toLocaleString('en-IN')}</div><div class="mu" style="position:relative;z-index:1">of ₹${tm.toLocaleString('en-IN')} planned for 2027</div>${bar(tm?Math.min(100,am/tm*100):0)}</div>
+  <div class="card"><h3>Target vs actual (₹)</h3>`+S.money.map((r,i)=>`<div class="mrow ${i==cm?'cur':''}"><span class="m">${MONTHS[i]}</span><input type="number" inputmode="numeric" placeholder="Target" value="${r.t}" data-mt="${i}"><input type="number" inputmode="numeric" placeholder="Actual" value="${r.a}" data-ma="${i}"></div>`).join('')+`</div>`;
  }
  if(tab=='more'){
   h=`<div class="card"><h3>Notes</h3><textarea id="notes" style="min-height:180px">${esc(S.notes)}</textarea></div>
