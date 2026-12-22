@@ -93,15 +93,32 @@ check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
 trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4.5a3 3 0 0 0 3.5 4M16 6h3.5a3 3 0 0 1-3.5 4M12 13v4M8.5 20h7M10 17h4"/>'};
 const ic=(n,s=22,c='')=>`<svg class="ic ${c}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 const bfile=()=>new File([JSON.stringify(S)],'compass2027-backup-'+todayKey()+'.json',{type:'application/json'});
-const mark=()=>localStorage.setItem('lb27',new Date().toISOString());
+const mark=()=>{localStorage.setItem('lb27',new Date().toISOString());putMeta()};
 function lb(){const v=localStorage.getItem('lb27');if(!v)return 'No backup yet. Make one now.';const d=Math.floor((Date.now()-new Date(v))/864e5);return 'Last backup: '+(d<1?'today':d+' day'+(d>1?'s':'')+' ago')+(d>=7?'. Time for a new one.':'.')}
 async function shareBackup(){const f=bfile();
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'2027 Compass backup'});mark();render();return}}catch(e){if(e.name=='AbortError')return}
  dl();alert('Sharing is not available here, so the backup was saved to Downloads instead.')}
 function dl(){const f=bfile(),a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();mark();render()}
+if(!localStorage.getItem('ins27'))localStorage.setItem('ins27',new Date().toISOString());
+async function putMeta(){try{const c=await caches.open('meta27');await c.put('./meta.json',new Response(JSON.stringify({lb:localStorage.getItem('lb27')||localStorage.getItem('ins27'),on:localStorage.getItem('rem27')=='1',n:+localStorage.getItem('nt27')||0})))}catch(e){}}
+const due=()=>(Date.now()-new Date(localStorage.getItem('lb27')||localStorage.getItem('ins27')))>=7*864e5;
+const remOn=()=>localStorage.getItem('rem27')=='1'&&'Notification' in window&&Notification.permission=='granted';
+async function enableRem(){
+ if(!('Notification' in window)){alert('Notifications are not supported in this browser.');return}
+ const p=await Notification.requestPermission();
+ if(p!='granted'){alert('Allow notifications to get backup reminders.');return}
+ localStorage.setItem('rem27','1');
+ try{const r=await navigator.serviceWorker.ready;if(r.periodicSync)await r.periodicSync.register('backup-reminder',{minInterval:864e5})}catch(e){}
+ await putMeta();render()}
+function disableRem(){localStorage.setItem('rem27','0');putMeta();render()}
+async function nudge(){
+ if(!remOn()||!due())return;
+ if(Date.now()-(+localStorage.getItem('nt27')||0)<864e5)return;
+ try{const r=await navigator.serviceWorker.ready;await r.showNotification('Time to back up your 2027 plan',{body:'Tap to open the app and share your backup.',icon:'icon-192.png',badge:'icon-192.png',tag:'backup'});localStorage.setItem('nt27',Date.now());putMeta()}catch(e){}}
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const TABS=[['home','home','Home'],['vision','vision','Vision'],['bets','bets','Bets'],['plan','plan','Quarters'],['habits','habits','Habits'],['money','money','Money'],['more','more','More']];
 let tab=localStorage.getItem('tab27')||'home';
+if(location.hash=='#more')tab='more';
 const pct=a=>a.length?Math.round(a.filter(x=>x.d).length/a.length*100):0;
 const bar=p=>`<div class="bar"><i style="width:${p}%"></i></div>`;
 const fld=(k,l,ta)=>`<label>${l}</label>${ta?`<textarea data-v="${k}">${esc(S.vision[k])}</textarea>`:`<input data-v="${k}" value="${esc(S.vision[k])}">`}`;
@@ -121,7 +138,7 @@ function render(){
   const hr=now.getHours(),gr=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
   const qn='Q'+(Math.floor(now.getMonth()/3)+1),nx=(S.quarters[qn]||[]).find(x=>!x.d)||Object.values(S.quarters).flat().find(x=>!x.d);
   const R=(v,l,s,c)=>`<div class="tile"><div class="ring" style="--v:${v};--c:${c}"><b>${v}%</b></div><div class="l">${l}</div><div class="s">${s}</div></div>`;
-  h=`<div class="card hero"><div class="hi">${gr}</div><div class="goal">${esc(S.vision.money||'Set your vision in the Vision tab')}</div><div class="yr"><i style="width:${yp}%"></i></div><div class="mu" style="margin-top:6px;position:relative;z-index:1">Year progress ${yp}%</div></div>
+  h=(due()?`<div class="card" style="border-color:#ffd8a8"><h3 style="color:var(--am)">Backup due</h3><div class="mu" style="margin-bottom:10px">${lb()}</div><button id="shr">Share backup now</button></div>`:'')+`<div class="card hero"><div class="hi">${gr}</div><div class="goal">${esc(S.vision.money||'Set your vision in the Vision tab')}</div><div class="yr"><i style="width:${yp}%"></i></div><div class="mu" style="margin-top:6px;position:relative;z-index:1">Year progress ${yp}%</div></div>
   <div class="tiles">${R(bp,'Big bets',S.bets.length+' active','#6c5ce7')}${R(pct(all),'Quarter tasks',all.filter(x=>x.d).length+'/'+all.length+' done','#12b886')}${R(hp,'Habits today',hd+'/'+S.habits.length,'#ff9f43')}${R(mp,'Money','₹'+am.toLocaleString('en-IN')+' earned','#ff6b81')}</div>
   <div class="card"><h3>Up next</h3><div class="next"><div class="em">${ic('bolt',28)}</div><div><b>${nx?esc(nx.n):'All tasks done'}</b><div class="mu">${nx?'Open Quarters to tick it off':'Add new tasks in Quarters'}</div></div></div></div>`;
  }
@@ -154,7 +171,7 @@ function render(){
  }
  if(tab=='more'){
   h=`<div class="card"><h3>Notes</h3><textarea id="notes" style="min-height:180px">${esc(S.notes)}</textarea></div>
-  <div class="card"><h3>Backup</h3><div class="mu" style="margin:0 0 12px">${lb()}</div><div class="row"><button id="shr">Share / Save to Drive</button></div><div class="row" style="margin-top:8px"><button class="g" id="exp">Export file</button><button class="g" id="imp">Import</button></div><div class="mu" style="margin-top:10px">Data is stored only on this device. Share sends the backup to Drive, WhatsApp or email. Export saves a file to Downloads.</div><input type="file" id="f" class="hide" accept=".json"></div>`;
+  <div class="card"><h3>Backup</h3><div class="mu" style="margin:0 0 12px">${lb()}</div><div class="row"><button id="shr">Share / Save to Drive</button></div><div class="row" style="margin-top:8px"><button class="g" id="rem">${remOn()?'Weekly reminder: ON (tap to turn off)':'Turn on weekly reminder'}</button></div><div class="row" style="margin-top:8px"><button class="g" id="exp">Export file</button><button class="g" id="imp">Import</button></div><div class="mu" style="margin-top:10px">Data is stored only on this device. Share sends the backup to Drive, WhatsApp or email. Export saves a file to Downloads.</div><input type="file" id="f" class="hide" accept=".json"></div>`;
  }
  m.innerHTML=h;
 }
@@ -170,6 +187,7 @@ document.addEventListener('click',e=>{
  if(ds.ht){const k=todayKey();S.log[k]=S.log[k]||[];const i=S.log[k].indexOf(ds.ht);i<0?S.log[k].push(ds.ht):S.log[k].splice(i,1);save();render()}
  if(id=='exp')dl();
  if(id=='shr')shareBackup();
+ if(id=='rem')remOn()?disableRem():enableRem();
  if(id=='imp')document.getElementById('f').click();
 });
 document.addEventListener('input',e=>{const t=e.target,ds=t.dataset;
@@ -183,7 +201,7 @@ document.addEventListener('change',e=>{const t=e.target,ds=t.dataset;
  if(ds.q){S.quarters[ds.q][ds.i].d=t.checked;save();render()}
  if(t.id=='f'){const r=new FileReader();r.onload=()=>{try{S=Object.assign({},D0,JSON.parse(r.result));save();render()}catch{alert('Invalid file')}};r.readAsText(t.files[0])}
 });
-render();
+render();putMeta();nudge();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
