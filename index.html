@@ -92,6 +92,13 @@ spark:'<path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.
 check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
 trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4.5a3 3 0 0 0 3.5 4M16 6h3.5a3 3 0 0 1-3.5 4M12 13v4M8.5 20h7M10 17h4"/>'};
 const ic=(n,s=22,c='')=>`<svg class="ic ${c}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const bfile=()=>new File([JSON.stringify(S)],'compass2027-backup-'+todayKey()+'.json',{type:'application/json'});
+const mark=()=>localStorage.setItem('lb27',new Date().toISOString());
+function lb(){const v=localStorage.getItem('lb27');if(!v)return 'No backup yet. Make one now.';const d=Math.floor((Date.now()-new Date(v))/864e5);return 'Last backup: '+(d<1?'today':d+' day'+(d>1?'s':'')+' ago')+(d>=7?'. Time for a new one.':'.')}
+async function shareBackup(){const f=bfile();
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'2027 Compass backup'});mark();render();return}}catch(e){if(e.name=='AbortError')return}
+ dl();alert('Sharing is not available here, so the backup was saved to Downloads instead.')}
+function dl(){const f=bfile(),a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();mark();render()}
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const TABS=[['home','home','Home'],['vision','vision','Vision'],['bets','bets','Bets'],['plan','plan','Quarters'],['habits','habits','Habits'],['money','money','Money'],['more','more','More']];
 let tab=localStorage.getItem('tab27')||'home';
@@ -147,7 +154,7 @@ function render(){
  }
  if(tab=='more'){
   h=`<div class="card"><h3>Notes</h3><textarea id="notes" style="min-height:180px">${esc(S.notes)}</textarea></div>
-  <div class="card"><h3>Backup</h3><div class="row"><button id="exp">Export</button><button class="g" id="imp">Import</button></div><div class="mu" style="margin-top:8px">Data is stored only on this device. Export regularly.</div><input type="file" id="f" class="hide" accept=".json"></div>`;
+  <div class="card"><h3>Backup</h3><div class="mu" style="margin:0 0 12px">${lb()}</div><div class="row"><button id="shr">Share / Save to Drive</button></div><div class="row" style="margin-top:8px"><button class="g" id="exp">Export file</button><button class="g" id="imp">Import</button></div><div class="mu" style="margin-top:10px">Data is stored only on this device. Share sends the backup to Drive, WhatsApp or email. Export saves a file to Downloads.</div><input type="file" id="f" class="hide" accept=".json"></div>`;
  }
  m.innerHTML=h;
 }
@@ -161,7 +168,8 @@ document.addEventListener('click',e=>{
  if(id=='ah'){const v=document.getElementById('nh').value.trim();if(v){S.habits.push({id:Date.now()+'',n:v});save();render()}}
  if(ds.xh){S.habits=S.habits.filter(x=>x.id!=ds.xh);save();render()}
  if(ds.ht){const k=todayKey();S.log[k]=S.log[k]||[];const i=S.log[k].indexOf(ds.ht);i<0?S.log[k].push(ds.ht):S.log[k].splice(i,1);save();render()}
- if(id=='exp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='compass2027-backup.json';a.click()}
+ if(id=='exp')dl();
+ if(id=='shr')shareBackup();
  if(id=='imp')document.getElementById('f').click();
 });
 document.addEventListener('input',e=>{const t=e.target,ds=t.dataset;
@@ -176,6 +184,7 @@ document.addEventListener('change',e=>{const t=e.target,ds=t.dataset;
  if(t.id=='f'){const r=new FileReader();r.onload=()=>{try{S=Object.assign({},D0,JSON.parse(r.result));save();render()}catch{alert('Invalid file')}};r.readAsText(t.files[0])}
 });
 render();
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
 </body>
