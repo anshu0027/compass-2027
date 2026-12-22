@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>2027 Compass</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--line:#262a34;--tx:#eceef3;--mu:#8b93a5;--ac:#f5b942;--ok:#3ecf8e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,Segoe UI,Roboto,sans-serif;padding-bottom:76px}
+header{padding:calc(14px + env(safe-area-inset-top)) 16px 8px}
+h1{margin:0;font-size:22px}h1 span{color:var(--ac)}
+.sub{color:var(--mu);font-size:13px}
+main{padding:8px 16px 24px;max-width:720px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.card h3{margin:0 0 8px;font-size:15px;color:var(--ac)}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+input,textarea,select{width:100%;background:#0f1115;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+textarea{min-height:70px;resize:vertical}
+button{background:var(--ac);color:#1a1300;border:0;border-radius:10px;padding:10px 14px;font:600 14px inherit;cursor:pointer}
+button.g{background:transparent;color:var(--mu);border:1px solid var(--line)}
+button.x{background:transparent;color:#e66;padding:4px 8px;font-size:18px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row>button{flex:0 0 auto}
+.bar{height:8px;background:#0f1115;border-radius:8px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--ok);width:0}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#12151b;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;color:var(--mu);border-radius:0;padding:12px 2px;font-size:11px}
+nav button.on{color:var(--ac)}
+nav button b{display:block;font-size:20px;font-weight:400}
+.item{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}.item input[type=checkbox]{width:22px;height:22px;flex:0 0 22px}
+.item.done span{text-decoration:line-through;color:var(--mu)}.item span{flex:1}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:8px}
+.d{aspect-ratio:1;border-radius:8px;background:#0f1115;border:1px solid var(--line);font-size:11px;color:var(--mu);display:flex;align-items:center;justify-content:center}
+.d.on{background:var(--ok);color:#06251a;border-color:var(--ok)}.d.fut{opacity:.35}
+.big{font-size:34px;font-weight:700}.mu{color:var(--mu);font-size:13px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header><h1>2027 <span>Compass</span></h1><div class="sub" id="days"></div></header>
+<main id="m"></main>
+<nav id="nav"></nav>
+<script>
+const KEY='compass2027';
+const D0={vision:{money:'',income:'',work:'',health:'',family:'',free:'',keep:'',stop:'',start:'',limits:'',hours:'',risk:'',not:''},bets:[],quarters:{Q1:[],Q2:[],Q3:[],Q4:[]},habits:[],log:{},money:Array.from({length:12},()=>({t:'',a:''})),notes:'',open:[]};
+let S=Object.assign({},D0,JSON.parse(localStorage.getItem(KEY)||'{}'));
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const $=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const TABS=[['home','◎','Home'],['vision','✦','Vision'],['bets','★','Bets'],['plan','▦','Quarters'],['habits','✔','Habits'],['money','₹','Money'],['more','☰','More']];
+let tab=localStorage.getItem('tab27')||'home';
+const pct=a=>a.length?Math.round(a.filter(x=>x.d).length/a.length*100):0;
+const bar=p=>`<div class="bar"><i style="width:${p}%"></i></div>`;
+const fld=(k,l,ta)=>`<label>${l}</label>${ta?`<textarea data-v="${k}">${esc(S.vision[k])}</textarea>`:`<input data-v="${k}" value="${esc(S.vision[k])}">`}`;
+function todayKey(){const d=new Date();return d.toISOString().slice(0,10)}
+function render(){
+ const y=2027,now=new Date(),start=new Date(y,0,1),end=new Date(y,11,31);
+ const dl=now<start?Math.ceil((start-now)/864e5)+' days until 2027':now>end?'2027 is complete':'Day '+(Math.floor((now-start)/864e5)+1)+' of 365';
+ document.getElementById('days').textContent=dl;
+ document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${t[0]==tab?'on':''}" data-t="${t[0]}"><b>${t[1]}</b>${t[2]}</button>`).join('');
+ const m=document.getElementById('m');let h='';
+ if(tab=='home'){
+  const all=Object.values(S.quarters).flat(),tm=S.money.reduce((a,x)=>a+(+x.t||0),0),am=S.money.reduce((a,x)=>a+(+x.a||0),0);
+  const tk=todayKey(),hd=S.habits.filter(x=>S.log[tk]?.includes(x.id)).length;
+  h=`<div class="card"><h3>Top goal</h3><div>${esc(S.vision.money||'Set your vision in the Vision tab')}</div></div>
+  <div class="card"><h3>Big bets</h3><div class="big">${S.bets.length?Math.round(S.bets.reduce((a,b)=>a+(+b.p||0),0)/S.bets.length):0}%</div>${bar(S.bets.length?S.bets.reduce((a,b)=>a+(+b.p||0),0)/S.bets.length:0)}<div class="mu">${S.bets.length} bets</div></div>
+  <div class="card"><h3>Quarter tasks</h3><div class="big">${pct(all)}%</div>${bar(pct(all))}<div class="mu">${all.filter(x=>x.d).length}/${all.length} done</div></div>
+  <div class="card"><h3>Habits today</h3><div class="big">${hd}/${S.habits.length}</div></div>
+  <div class="card"><h3>Money</h3><div class="big">₹${am.toLocaleString('en-IN')}</div><div class="mu">of ₹${tm.toLocaleString('en-IN')} planned</div></div>`;
+ }
+ if(tab=='vision'){
+  h=`<div class="card"><h3>End of 2027 picture</h3>${fld('money','Savings by year end (₹)')}${fld('income','Monthly income I want (₹)')}${fld('work','What I am mainly doing',1)}${fld('health','Health',1)}${fld('family','Family / relationships',1)}${fld('free','Free time / travel / learning',1)}</div>
+  <div class="card"><h3>Keep · Stop · Start</h3>${fld('keep','KEEP',1)}${fld('stop','STOP',1)}${fld('start','START',1)}</div>
+  <div class="card"><h3>Hard limits</h3>${fld('hours','Work hours per day')}${fld('risk','Money I can risk (₹)')}${fld('not','Things I will NOT do',1)}</div>`;
+ }
+ if(tab=='bets'){
+  h=`<div class="card"><h3>Big bets (max 3 recommended)</h3><div class="row"><input id="nb" placeholder="New bet"><button id="ab">Add</button></div></div>`+
+  S.bets.map((b,i)=>`<div class="card"><div class="row"><b>${esc(b.n)}</b><button class="x" data-xb="${i}">×</button></div><input type="range" min="0" max="100" value="${b.p||0}" data-bp="${i}"><div class="mu">${b.p||0}% done</div></div>`).join('');
+ }
+ if(tab=='plan'){
+  h=Object.keys(S.quarters).map(q=>{const a=S.quarters[q];return `<div class="card"><h3>${q} · ${pct(a)}%</h3>${bar(pct(a))}`+
+   a.map((x,i)=>`<div class="item ${x.d?'done':''}"><input type="checkbox" ${x.d?'checked':''} data-q="${q}" data-i="${i}"><span>${esc(x.n)}</span><button class="x" data-xq="${q}" data-i="${i}">×</button></div>`).join('')+
+   `<div class="row" style="margin-top:8px"><input placeholder="Add task" data-nq="${q}"><button data-aq="${q}">Add</button></div></div>`}).join('');
+ }
+ if(tab=='habits'){
+  const n=new Date(),dm=new Date(n.getFullYear(),n.getMonth()+1,0).getDate(),tk=todayKey();
+  h=`<div class="card"><div class="row"><input id="nh" placeholder="New daily habit"><button id="ah">Add</button></div></div>`+
+  S.habits.map(x=>{const checked=S.log[tk]?.includes(x.id);let cells='';
+   for(let d=1;d<=dm;d++){const k=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');cells+=`<div class="d ${S.log[k]?.includes(x.id)?'on':''} ${d>n.getDate()?'fut':''}">${d}</div>`}
+   return `<div class="card"><div class="row"><b>${esc(x.n)}</b><button class="${checked?'':'g'}" data-ht="${x.id}">${checked?'Done today ✓':'Mark today'}</button><button class="x" data-xh="${x.id}">×</button></div><div class="grid">${cells}</div></div>`}).join('');
+ }
+ if(tab=='money'){
+  h=`<div class="card"><h3>Monthly target vs actual (₹)</h3>`+S.money.map((r,i)=>`<div class="row" style="margin:6px 0"><span style="flex:0 0 40px">${MONTHS[i]}</span><input type="number" inputmode="numeric" placeholder="Target" value="${r.t}" data-mt="${i}"><input type="number" inputmode="numeric" placeholder="Actual" value="${r.a}" data-ma="${i}"></div>`).join('')+`</div>`;
+ }
+ if(tab=='more'){
+  h=`<div class="card"><h3>Notes</h3><textarea id="notes" style="min-height:180px">${esc(S.notes)}</textarea></div>
+  <div class="card"><h3>Backup</h3><div class="row"><button id="exp">Export</button><button class="g" id="imp">Import</button></div><div class="mu" style="margin-top:8px">Data is stored only on this device. Export regularly.</div><input type="file" id="f" class="hide" accept=".json"></div>`;
+ }
+ m.innerHTML=h;
+}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-t]');if(t){tab=t.dataset.t;localStorage.setItem('tab27',tab);render();scrollTo(0,0);return}
+ const id=e.target.id,ds=e.target.dataset;
+ if(id=='ab'){const v=document.getElementById('nb').value.trim();if(v){S.bets.push({n:v,p:0});save();render()}}
+ if(ds.xb!=null){S.bets.splice(ds.xb,1);save();render()}
+ if(ds.aq){const i=document.querySelector(`[data-nq=${ds.aq}]`),v=i.value.trim();if(v){S.quarters[ds.aq].push({n:v,d:false});save();render()}}
+ if(ds.xq){S.quarters[ds.xq].splice(ds.i,1);save();render()}
+ if(id=='ah'){const v=document.getElementById('nh').value.trim();if(v){S.habits.push({id:Date.now()+'',n:v});save();render()}}
+ if(ds.xh){S.habits=S.habits.filter(x=>x.id!=ds.xh);save();render()}
+ if(ds.ht){const k=todayKey();S.log[k]=S.log[k]||[];const i=S.log[k].indexOf(ds.ht);i<0?S.log[k].push(ds.ht):S.log[k].splice(i,1);save();render()}
+ if(id=='exp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='compass2027-backup.json';a.click()}
+ if(id=='imp')document.getElementById('f').click();
+});
+document.addEventListener('input',e=>{const t=e.target,ds=t.dataset;
+ if(ds.v){S.vision[ds.v]=t.value;save()}
+ if(ds.bp!=null){S.bets[ds.bp].p=+t.value;save();t.nextElementSibling.textContent=t.value+'% done'}
+ if(ds.mt!=null){S.money[ds.mt].t=t.value;save()}
+ if(ds.ma!=null){S.money[ds.ma].a=t.value;save()}
+ if(t.id=='notes'){S.notes=t.value;save()}
+});
+document.addEventListener('change',e=>{const t=e.target,ds=t.dataset;
+ if(ds.q){S.quarters[ds.q][ds.i].d=t.checked;save();render()}
+ if(t.id=='f'){const r=new FileReader();r.onload=()=>{try{S=Object.assign({},D0,JSON.parse(r.result));save();render()}catch{alert('Invalid file')}};r.readAsText(t.files[0])}
+});
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
