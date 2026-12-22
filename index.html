@@ -125,6 +125,9 @@ const BLANK={vision:{money:'',income:'',work:'',health:'',family:'',free:'',keep
 const D0=Object.assign({},BLANK,typeof SEED!=='undefined'?SEED:{});
 let S=Object.assign({},D0,JSON.parse(localStorage.getItem(KEY)||'{}'));
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+function parseAmt(v){v=String(v||'').toLowerCase().replace(/[₹,\s]/g,'');const m=v.match(/^(\d+(?:\.\d+)?)(lakhs?|lac|l|crore|cr|k)?\+?$/);if(!m)return 0;const n=parseFloat(m[1]),u=m[2];return Math.round(u?n*({l:1e5,lac:1e5,lakh:1e5,lakhs:1e5,k:1e3,cr:1e7,crore:1e7}[u]):n)}
+if(!S.save)S.save={goal:'',now:''};
+if(!S.save.goal){const a=parseAmt(S.vision.money);if(a){S.save.goal=String(a);save()}}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const lk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -215,6 +218,7 @@ function sipInfo(){const p=S.sip,t=todayKey(),dn=Math.min(28,Math.max(1,+p.day||
 function sipSettle(){const p=S.sip,t=todayKey(),dn=Math.min(28,Math.max(1,+p.day||15));let ch=false;
  for(let m=1;m<=12;m++){const k='2027-'+pad(m),d=k+'-'+pad(dn);if(d<=t&&!p.skip[k]&&p.done[k]==null){p.done[k]=+p.amt||0;ch=true}}
  if(ch)save()}
+function headline(){const g=+S.save.goal||0,i=parseAmt(S.vision.income);const a=[];if(g)a.push('Save '+inr(g));if(i)a.push('earn '+inr(i)+' a month');return a.length?a.join(' and ')+' by Dec 2027':'Set your goal in Plan'}
 function rHome(){
  const now=new Date(),start=new Date(2027,0,1),end=new Date(2027,11,31);
  const all=Object.values(S.quarters).flat(),cp=clientPaid();
@@ -231,8 +235,8 @@ function rHome(){
  const fu=S.clients.filter(c=>c.fu&&c.fu<=tk&&c.st<2).length;
  const sav=(+S.save.now||0),goal=+S.save.goal||0;
  return (due()?`<div class="card warnc"><h3 style="color:var(--am)">Backup due</h3><div class="mu" style="margin-bottom:10px">${lb()}</div><button id="shr">Share backup now</button></div>`:'')+
- `<div class="card hero"><div class="hi">${gr}</div><div class="goal">${esc(S.vision.money||'Set your vision in Plan')}</div><div class="yr"><i style="width:${yp}%"></i></div><div class="mu" style="margin-top:6px;position:relative;z-index:1">Year progress ${yp}%</div></div>
- <div class="tiles">${R(bp,'Big bets',S.bets.length+' active','#6c5ce7')}${R(pct(all),'Quarter tasks',all.filter(x=>x.d).length+'/'+all.length+' done','#12b886')}${R(hp,'Habits today',hd+'/'+S.habits.length,'#ff9f43')}${R(mp,'Income',inr(am)+' earned','#ff6b81')}</div>
+ `<div class="card hero"><div class="hi">${gr}</div><div class="goal">${esc(headline())}</div><div class="yr"><i style="width:${yp}%"></i></div><div class="mu" style="margin-top:6px;position:relative;z-index:1">Year progress ${yp}%</div></div>
+ <div class="tiles">${R(bp,'Big bets',S.bets.length+' active','#6c5ce7')}${R(pct(all),'Quarter tasks',all.filter(x=>x.d).length+'/'+all.length+' done','#12b886')}${R(hp,'Habits today',hd+'/'+S.habits.length,'#ff9f43')}${R(mp,'Income',inr(am)+' earned','#ff6b81')}${R(goal?Math.min(100,Math.round(sav/goal*100)):0,'Savings',goal?inr(sav)+' saved':'Set a goal','#12b886')}${R(Math.round(Object.keys(S.sip.done).length/12*100),'SIP',inr(sipInfo().total)+' invested','#6c5ce7')}</div>
  <div class="card"><h3>This week</h3>
  ${lrow('plan:review','review','Weekly review',rvDone?'Saved for this week':'Take 2 minutes on Sunday',pill(rvDone?'ok':'idle',rvDone?'Done':'Pending'))}
  ${lrow('habits','heart','Family block',fam?'Time set aside this week':'Fix one block of family time',pill(fam?'ok':'warn',fam?'Done':'Not yet'))}
@@ -244,7 +248,7 @@ function rHome(){
 }
 function rPlan(){
  let h=seg('plan');const s=sub.plan;
- if(s=='vision')h+=acc('v1','End of 2027 picture',`<div class="f2">${fld('money','Savings by year end (₹)')}${fld('income','Monthly income (₹)')}${fld('work','What I am mainly doing',1,1)}${fld('health','Health',1)}${fld('family','Family / relationships',1)}${fld('free','Free time / travel / learning',1,1)}</div>`,1)
+ if(s=='vision')h+=acc('v1','End of 2027 picture',`<div class="f2"><div class="fl"><label>Savings by year end (₹)</label><input class="num" inputmode="numeric" value="${nf(S.save.goal)}" data-sv="goal"></div>${fld('income','Monthly income (₹)')}${fld('work','What I am mainly doing',1,1)}${fld('health','Health',1)}${fld('family','Family / relationships',1)}${fld('free','Free time / travel / learning',1,1)}</div>`,1)
   +acc('v2','Keep · Stop · Start',`<div class="f2">${fld('keep','Keep',1)}${fld('stop','Stop',1)}${fld('start','Start',1,1)}</div>`,0)
   +acc('v3','Hard limits',`<div class="f2">${fld('hours','Work hours / day')}${fld('risk','Money I can risk (₹)')}${fld('not','Things I will NOT do',1,1)}</div>`,0);
  if(s=='bets')h+=`<div class="card"><div class="row"><input id="nb" placeholder="Add a big bet (max 3 recommended)"><button id="ab">Add</button></div></div><div class="cols">`+
