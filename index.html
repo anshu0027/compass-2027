@@ -24,6 +24,7 @@ main{padding:6px 16px 24px;max-width:720px;margin:auto;animation:in .25s ease}
 .hero:after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.55)}
 .hero .hi{font-size:13px;font-weight:700;color:var(--p)}
 .hero .goal{font-size:20px;font-weight:800;line-height:1.25;margin:6px 0 12px;position:relative;z-index:1;letter-spacing:-.3px}
+.hrow{display:flex;justify-content:space-between;gap:10px;margin-top:7px;font-size:12.5px;font-weight:700;color:var(--mu);position:relative;z-index:1}
 .yr{height:10px;background:rgba(255,255,255,.8);border-radius:10px;overflow:hidden}.yr i{display:block;height:100%;background:linear-gradient(90deg,var(--p),var(--pk));border-radius:10px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
@@ -235,7 +236,7 @@ function rHome(){
  const fu=S.clients.filter(c=>c.fu&&c.fu<=tk&&c.st<2).length;
  const sav=(+S.save.now||0),goal=+S.save.goal||0;
  return (due()?`<div class="card warnc"><h3 style="color:var(--am)">Backup due</h3><div class="mu" style="margin-bottom:10px">${lb()}</div><button id="shr">Share backup now</button></div>`:'')+
- `<div class="card hero"><div class="hi">${gr}</div><div class="goal">${esc(headline())}</div><div class="yr"><i style="width:${yp}%"></i></div><div class="mu" style="margin-top:6px;position:relative;z-index:1">Year progress ${yp}%</div></div>
+ `<div class="card hero"><div class="hi">${gr}</div><div class="goal">${esc(headline())}</div><div class="yr"><i style="width:${goal?Math.min(100,Math.round(sav/goal*100)):0}%"></i></div><div class="hrow"><span>${goal?inr(sav)+' saved of '+inr(goal)+' · '+Math.min(100,Math.round(sav/goal*100))+'%':'Set a savings goal in Plan'}</span><span>Year ${yp}%</span></div></div>
  <div class="tiles">${R(bp,'Big bets',S.bets.length+' active','#6c5ce7')}${R(pct(all),'Quarter tasks',all.filter(x=>x.d).length+'/'+all.length+' done','#12b886')}${R(hp,'Habits today',hd+'/'+S.habits.length,'#ff9f43')}${R(mp,'Income',inr(am)+' earned','#ff6b81')}${R(goal?Math.min(100,Math.round(sav/goal*100)):0,'Savings',goal?inr(sav)+' saved':'Set a goal','#12b886')}${R(Math.round(Object.keys(S.sip.done).length/12*100),'SIP',inr(sipInfo().total)+' invested','#6c5ce7')}</div>
  <div class="card"><h3>This week</h3>
  ${lrow('plan:review','review','Weekly review',rvDone?'Saved for this week':'Take 2 minutes on Sunday',pill(rvDone?'ok':'idle',rvDone?'Done':'Pending'))}
