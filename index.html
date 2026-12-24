@@ -114,19 +114,41 @@ textarea{overflow:hidden}
 input[type=date]{min-height:42px}
 .srow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.srow:last-child{border:0}.srow .lt{flex:1;min-width:0}
 button.sm{padding:6px 12px;font-size:12px;border-radius:10px;box-shadow:none}
+body.locked header,body.locked main,body.locked nav{display:none}
+#lock{display:none}body.locked #lock{display:flex;position:fixed;inset:0;align-items:center;justify-content:center;padding:24px;background:radial-gradient(1200px 500px at 50% -150px,#e9e4ff 0%,transparent 70%),var(--bg)}
+#lf{width:100%;max-width:380px;text-align:center}#lf h1{margin:10px 0 6px}#lf input{margin:16px 0 8px;text-align:center}
+.lkic{width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,#efeaff,#ffeaf0);color:var(--p);display:grid;place-items:center;margin:0 auto}
+.le{color:#d6336c;font-weight:700;font-size:13.5px;min-height:20px;margin-bottom:8px}.fine{margin-top:18px;font-size:12px}
+select{width:100%;background:#faf9ff;color:var(--tx);border:1.5px solid var(--line);border-radius:12px;padding:9px 11px;font:inherit;font-size:15px}
+label.ck{display:flex;gap:8px;align-items:center;font-size:13px;margin:10px 0 2px}.ck input{width:20px;height:20px;padding:0;flex:0 0 20px}
+.dnav{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+.trow .tb{flex:1;min-width:0}.trow .tt{font-size:15px}.trow.done .tt{text-decoration:line-through;color:var(--mu)}
+.trow .td2{font-size:13px;color:var(--mu);margin-top:2px;word-break:break-word}
+.trow{align-items:flex-start}.trow input[type=checkbox]{margin-top:2px}
+em.kd{font-style:normal;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:20px;background:color-mix(in srgb,var(--k) 16%,#fff);color:var(--k);white-space:nowrap}
+.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:5px;margin-top:10px}
+button.dgc{background:#f4f2fc;color:#6d6a8c;box-shadow:none;padding:0;height:36px;border-radius:10px;font-size:12px}
+button.dgc.tk{background:linear-gradient(135deg,var(--ok),#38d9a9);color:#fff}button.dgc.ed{box-shadow:inset 0 0 0 2px var(--am)}button.dgc.sel{outline:2px solid var(--p)}
+.ovw{background:#fff1dd;border:1px solid #ffd8a8;color:#a35f00;border-radius:14px;padding:10px 12px;font-size:13px;font-weight:600;margin:10px 0}
+.gl{margin:0;padding-left:20px}.gl li{margin:6px 0}
+.rform{background:#faf9ff;margin:8px 0}
+.mtr{display:grid;grid-template-columns:44px 1fr 1fr 1fr;gap:6px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}.mtr:last-child{border:0}.mtr.h{font-weight:800;color:var(--mu);font-size:11px}
 </style>
 </head>
-<body>
+<body class="locked">
+<div id="lock"><form id="lf" autocomplete="off"><div class="lkic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></div><h1>2027 <span>Compass</span></h1><div class="mu">Enter your password to open the app.</div><input type="password" id="lp" autocomplete="current-password" placeholder="Password" required><div class="le" id="le" role="alert"></div><button id="lbtn" type="submit" style="width:100%">Unlock</button><div class="mu fine">Forgot it? Run lock-plan.js again with a new password and publish. Your saved data on this phone is never deleted by wrong attempts.</div></form></div>
 <header><h1>2027 <span>Compass</span></h1><div class="sub" id="days"></div></header>
 <main id="m"></main>
 <nav id="nav"></nav>
 <script>
 const KEY='compass2027';
-const BLANK={vision:{money:'',income:'',work:'',health:'',family:'',free:'',keep:'',stop:'',start:'',limits:'',hours:'',risk:'',not:''},bets:[],quarters:{Q1:[],Q2:[],Q3:[],Q4:[]},habits:[],log:{},money:Array.from({length:12},()=>({t:'',a:''})),notes:'',clients:[],ideas:[],save:{goal:'',now:''},shorts:{last:'',every:20},family:{},reviews:{},sip:{amt:5000,day:15,opening:'',done:{},skip:{},extra:[]},open:[]};
+const BLANK={vision:{money:'',income:'',work:'',health:'',family:'',free:'',keep:'',stop:'',start:'',limits:'',hours:'',risk:'',not:''},bets:[],quarters:{Q1:[],Q2:[],Q3:[],Q4:[]},habits:[],log:{},money:Array.from({length:12},()=>({t:'',a:''})),notes:'',clients:[],ideas:[],save:{goal:'',now:''},shorts:{last:'',every:20},family:{},reviews:{},sip:{amt:5000,day:15,opening:'',done:{},skip:{},extra:[]},day:{e:{},t:{},m:{}},open:[]};
 
 const D0=Object.assign({},BLANK,typeof SEED!=='undefined'?SEED:{});
 let S=Object.assign({},D0,JSON.parse(localStorage.getItem(KEY)||'{}'));
+S.day=Object.assign({e:{},t:{},m:{}},S.day);
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+let PLAN=null,LOCKED=true;
 function parseAmt(v){v=String(v||'').toLowerCase().replace(/[₹,\s]/g,'');const m=v.match(/^(\d+(?:\.\d+)?)(lakhs?|lac|l|crore|cr|k)?\+?$/);if(!m)return 0;const n=parseFloat(m[1]),u=m[2];return Math.round(u?n*({l:1e5,lac:1e5,lakh:1e5,lakhs:1e5,k:1e3,cr:1e7,crore:1e7}[u]):n)}
 if(!S.save)S.save={goal:'',now:''};
 if(!S.save.goal){const a=parseAmt(S.vision.money);if(a){S.save.goal=String(a);save()}}
@@ -157,6 +179,8 @@ film:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10.5 9.5 4 2.5-
 heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
 review:'<rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 3.5h6v3H9zM8.5 12h7M8.5 16h4.5"/>',
 chart:'<path d="M4 4v15.5h16"/><path d="m7.5 15 3.5-4 3 3 5-6.5"/><path d="M16.5 7.5H19V10"/>',
+day:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+lock:'<rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
 coin:'<circle cx="12" cy="12" r="9"/><path d="M9 8h6M9 11.5h6M10 8c4 0 4.5 5-1 5.5l5 2.5"/>'};
 const ic=(n,s=22)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 if(!localStorage.getItem('ins27'))localStorage.setItem('ins27',new Date().toISOString());
@@ -186,8 +210,8 @@ async function nudge(){
  try{const r=await navigator.serviceWorker.ready;await r.showNotification('Time to back up your 2027 plan',{body:'Tap to open the app and share your backup.',icon:'icon-192.png',badge:'icon-192.png',tag:'backup'});localStorage.setItem('nt27',Date.now());putMeta()}catch(e){}}
 
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const TABS=[['home','home','Home'],['plan','plan','Plan'],['work','work','Work'],['habits','habits','Habits'],['money','money','Money'],['more','more','More']];
-const SUBS={plan:[['vision','Vision'],['bets','Bets'],['quarters','Quarters'],['review','Review']],work:[['clients','Clients'],['ideas','Ideas'],['shorts','Shorts']],money:[['income','Income'],['savings','Savings'],['sip','SIP']]};
+const TABS=[['home','home','Home'],['day','day','Day'],['plan','plan','Plan'],['work','work','Work'],['habits','habits','Habits'],['money','money','Money'],['more','more','More']];
+const SUBS={plan:[['vision','Vision'],['bets','Bets'],['quarters','Quarters'],['review','Review'],['guide','Guide']],work:[['clients','Clients'],['ideas','Ideas'],['shorts','Shorts']],money:[['income','Income'],['savings','Savings'],['sip','SIP']]};
 const ST=['Lead','Talking','Paid','Delivered'];
 const TS=['People will pay','Margin 30%+','Fits my budget','Doable in 2 hrs/day'];
 const VD=['Testing','Go','Drop'];
@@ -221,6 +245,61 @@ function sipSettle(){const p=S.sip,t=todayKey(),dn=Math.min(28,Math.max(1,+p.day
  for(let m=1;m<=12;m++){const k='2027-'+pad(m),d=k+'-'+pad(dn);if(d<=t&&!p.skip[k]&&p.done[k]==null){p.done[k]=+p.amt||0;ch=true}}
  if(ch)save()}
 function headline(){const g=+S.save.goal||0,i=parseAmt(S.vision.income);const a=[];if(g)a.push('Save '+inr(g));if(i)a.push('earn '+inr(i)+' a month');return a.length?a.join(' and ')+' by Dec 2027':'Set your goal in Plan'}
+
+const MODE={work:'Office day',holiday:'Day off',saturday:'Saturday',sunday:'Sunday',leave:'Leave',test:'Test day'};
+const KINDS=['rest','body','learn','job','money','people'],KL={rest:'Rest',body:'Body',learn:'Learn',job:'Job',money:'Money',people:'People'},KC={rest:'#8b7cf6',body:'#12b886',learn:'#2a6fdb',job:'#7b7894',money:'#e8890c',people:'#ff6b81'};
+const fm=m=>{const x=m%1440,h=Math.floor(x/60);return (h%12||12)+':'+pad(x%60)+(h<12?' am':' pm')+(m>=1440?' (+1)':'')};
+const tv=m=>pad(Math.floor((m%1440)/60))+':'+pad(m%60),tmin=v=>{const a=v.split(':');return +a[0]*60+ +a[1]};
+let dayK=null,dayM=null,edRow=null,edMeta=false;
+const bdi=()=>PLAN._i||(PLAN._i=Object.fromEntries(PLAN.days.map(d=>[d.date,d])));
+function view(k){const b=bdi()[k];if(!b)return null;const alt=S.day.m[k]=='alt'&&b.altRows&&b.altRows.length>0,key=alt?k+'|a':k,ed=S.day.e[key],src=alt?b.altRows:b.rows,PS=i=>PLAN.strings[i]??'';
+ const rows=(ed?ed.rows:src.map((r,i)=>({id:'b'+i,s:r[0],e:r[1],k:r[2],t:PS(r[3]),d:PS(r[4])}))).slice().sort((x,y)=>x.s-y.s||x.e-y.e);
+ return{b,alt,key,ed:!!ed,task:ed?ed.task:b.task,talk:ed?ed.talk:b.talk,extras:ed?ed.extras:(b.extras||[]),rows}}
+function overlaps(rows){const o=[];let mx=null;for(const r of rows){if(mx&&r.s<mx.e)o.push([mx,r]);if(!mx||r.e>mx.e)mx=r}return o}
+function ensureEd(k){const v=view(k);if(!S.day.e[v.key])S.day.e[v.key]={rows:v.rows.map(r=>Object.assign({},r)),task:v.task,talk:v.talk,extras:v.extras.slice()};return S.day.e[v.key]}
+function setDay(k){dayK=k<Y0?Y0:k>Y1?Y1:k;dayM=null;edRow=null;edMeta=false;render();scrollTo(0,0)}
+const rowForm=r=>{const n=!r,s=n?540:r.s,e=n?600:r.e,off=Math.floor(s/1440)*1440,nx=Math.floor(e/1440)>Math.floor(s/1440);
+ return `<div class="card rform" data-off="${off}"><div class="f2"><div class="fl"><label>Start</label><input type="time" id="ef-s" value="${tv(s)}"></div><div class="fl"><label>End</label><input type="time" id="ef-e" value="${tv(e)}"></div><div class="fl full"><label class="ck"><input type="checkbox" id="ef-n" ${nx?'checked':''}> Ends the next day (after midnight)</label></div><div class="fl full"><label>What</label><input id="ef-t" value="${esc(n?'':r.t)}" placeholder="What is happening"></div><div class="fl full"><label>Details</label><textarea rows="1" id="ef-d">${esc(n?'':r.d)}</textarea></div><div class="fl full"><label>Type</label><select id="ef-k">${KINDS.map(x=>`<option value="${x}" ${(n?'body':r.k)==x?'selected':''}>${KL[x]}</option>`).join('')}</select></div></div><div class="btns" style="margin-top:12px"><button data-da="rsave" data-rid="${n?'':esc(r.id)}">Save</button><button class="g" data-da="rcancel">Cancel</button>${n?'':`<button class="g w" data-da="rdel" data-rid="${esc(r.id)}">Delete this row</button>`}</div></div>`};
+function rDay(){
+ if(!PLAN)return `<div class="card"><h3>Plan not loaded</h3><div class="mu">Tap Lock now in More, then open the app again and enter your password.</div></div>`;
+ const k=dayK||(dayK=TD()),v=view(k),b=v.b,tk=S.day.t[v.key]||{},ov=overlaps(v.rows),mo=dayM??(+k.slice(5,7)-1),dn=v.rows.filter(r=>tk[r.id]).length;
+ const wd=new Date(k+'T00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'}),dim=new Date(2027,mo+1,0).getDate();
+ let h=`<div class="card"><div class="dnav"><button class="g sm" data-da="prev">Prev</button><input type="date" min="${Y0}" max="${Y1}" value="${k}" data-dpick><button class="g sm" data-da="next">Next</button></div><div style="margin-top:8px"><button class="g sm" data-da="today" style="width:100%">Go to today</button></div></div>`;
+ h+=acc('dm','Browse by month',`<div class="chips">${MONTHS.map((m,i)=>`<button class="chip ${i==mo?'on':''}" data-dmo="${i}">${m}</button>`).join('')}</div><div class="dg">${Array.from({length:dim},(_,i)=>{const d='2027-'+pad(mo+1)+'-'+pad(i+1),t1=S.day.t[d]&&Object.keys(S.day.t[d]).length,t2=S.day.t[d+'|a']&&Object.keys(S.day.t[d+'|a']).length;return `<button class="dgc ${t1||t2?'tk':''} ${S.day.e[d]||S.day.e[d+'|a']?'ed':''} ${d==k?'sel':''}" data-dg="${d}">${i+1}</button>`}).join('')}</div><div class="mu" style="margin-top:8px">Green: something ticked. Orange ring: edited day.</div>`,0);
+ h+=`<div class="card hero"><div class="hi">${esc(wd)}${b.special?' · '+esc(b.special):''}</div><div class="goal">${esc(v.task)}</div><div class="hrow"><span>${esc(b.focus||'')}</span><span>${dn}/${v.rows.length} done</span></div></div>`;
+ if(b.altRows&&b.altRows.length)h+=`<div class="seg"><button class="${v.alt?'':'on'}" data-dmode="main">${esc(MODE[b.mode]||b.mode)}</button><button class="${v.alt?'on':''}" data-dmode="alt">${esc(MODE[b.altMode]||b.altMode)}</button></div>`;
+ if(v.ed)h+=`<div class="card warnc"><div class="row"><div><span class="pill warn">Edited</span><div class="mu" style="margin-top:6px">This day differs from the original plan.</div></div><button class="g sm" data-da="restore">Restore original day</button></div></div>`;
+ if(ov.length)h+=`<div class="ovw">Overlap: ${ov.slice(0,3).map(p=>esc(p[0].t)+' and '+esc(p[1].t)).join('; ')}${ov.length>3?' and more':''}. You can still keep it.</div>`;
+ if(edMeta){h+=`<div class="card rform"><div class="f2"><div class="fl full"><label>Main task</label><textarea rows="1" id="ef-task">${esc(v.task)}</textarea></div><div class="fl full"><label>Talk mission</label><textarea rows="1" id="ef-talk">${esc(v.talk)}</textarea></div><div class="fl full"><label>Extra tasks (one per line)</label><textarea rows="2" id="ef-ext">${esc(v.extras.join('\n'))}</textarea></div></div><div class="btns" style="margin-top:12px"><button data-da="msave">Save</button><button class="g" data-da="rcancel">Cancel</button></div></div>`}
+ else h+=`<div class="card"><h3>Today's talk</h3><div class="mu">${esc(b.talkTheme)}</div><div style="margin:4px 0 8px">${esc(b.talkLesson)}</div><b>${esc(v.talk)}</b>${v.extras.length?`<h3 style="margin-top:14px">Extra tasks</h3><ul class="gl">${v.extras.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<div style="margin-top:12px"><button class="g sm" data-da="meta">Edit task, talk and extras</button></div></div>`;
+ h+=`<div class="card"><h3>Timetable</h3>${v.rows.map(r=>edRow==r.id?rowForm(r):`<div class="item trow ${tk[r.id]?'done':''}"><input type="checkbox" ${tk[r.id]?'checked':''} data-rt="${esc(r.id)}"><div class="tb"><div class="tt"><b>${esc(r.t)}</b></div><div class="mu">${fm(r.s)} to ${fm(r.e)}</div>${r.d?`<div class="td2">${esc(r.d)}</div>`:''}</div><em class="kd" style="--k:${KC[r.k]||'#8b7cf6'}">${esc(KL[r.k]||r.k)}</em><button class="g sm" data-da="redit" data-rid="${esc(r.id)}">Edit</button></div>`).join('')}${edRow=='new'?rowForm(null):''}<div style="margin-top:12px"><button class="g w" data-da="radd" style="width:100%">Add a row</button></div></div>`;
+ return h}
+function dayAct(a,rid){const k=dayK;
+ if(a=='prev')return setDay(addDays(k,-1));if(a=='next')return setDay(addDays(k,1));if(a=='today')return setDay(TD());
+ if(a=='radd'){edRow='new';edMeta=false;return render()}
+ if(a=='redit'){edRow=rid;edMeta=false;return render()}
+ if(a=='meta'){edMeta=true;edRow=null;return render()}
+ if(a=='rcancel'){edRow=null;edMeta=false;return render()}
+ if(a=='restore'){if(!confirm('Restore the original plan for this day? Your edits for this day will be discarded.'))return;const v=view(k);delete S.day.e[v.key];const tk=S.day.t[v.key];if(tk)for(const i of Object.keys(tk))if(i[0]!='b')delete tk[i];edRow=null;edMeta=false;save();return render()}
+ if(a=='msave'){const e=ensureEd(k);e.task=document.getElementById('ef-task').value.trim();e.talk=document.getElementById('ef-talk').value.trim();e.extras=document.getElementById('ef-ext').value.split('\n').map(x=>x.trim()).filter(Boolean);edMeta=false;save();return render()}
+ if(a=='rdel'){const v=view(k),e=ensureEd(k);e.rows=e.rows.filter(r=>r.id!=rid);const tk=S.day.t[v.key];if(tk)delete tk[rid];edRow=null;save();return render()}
+ if(a=='rsave'){const g=i=>document.getElementById(i),off=+g('ef-s').closest('.rform').dataset.off;
+  if(!g('ef-s').value||!g('ef-e').value){alert('Please set a start and end time.');return}
+  const st=off+tmin(g('ef-s').value),en=off+tmin(g('ef-e').value)+(g('ef-n').checked?1440:0),t=g('ef-t').value.trim();
+  if(!t){alert('Please say what is happening.');return}
+  if(en<=st){alert('The end must be after the start. If it ends after midnight, tick "Ends the next day".');return}
+  const e=ensureEd(k),row={id:rid||'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),s:st,e:en,k:g('ef-k').value,t,d:g('ef-d').value.trim()},i=e.rows.findIndex(r=>r.id==rid);
+  if(rid&&i>=0)e.rows[i]=row;else e.rows.push(row);e.rows.sort((x,y)=>x.s-y.s||x.e-y.e);edRow=null;save();return render()}
+}
+function homeDay(){if(!PLAN)return '';const k=TD(),v=view(k);if(!v)return '';const now=new Date(),nm=now.getHours()*60+now.getMinutes(),on=inYear();let cur=null,nx=null;
+ if(on){if(k>Y0){const pv=view(addDays(k,-1));if(pv)cur=pv.rows.find(r=>r.e>1440&&nm+1440>=r.s&&nm+1440<r.e)||null}
+  if(!cur)cur=v.rows.find(r=>r.s<=nm&&nm<r.e)||null;nx=v.rows.find(r=>r.s>nm)||null}else nx=v.rows[0]||null;
+ const L=(lab,r)=>r?`<div class="mu" style="margin-top:8px">${lab}</div><div><b>${esc(r.t)}</b> <span class="mu">${fm(r.s)} to ${fm(r.e)}</span></div>`:'';
+ return `<div class="card" data-go="day" style="cursor:pointer"><h3>${on?'Today':'Starts 1 Jan'}${v.ed?' · edited':''}</h3><div style="font-weight:800;font-size:16px">${esc(v.task)}</div>${L('Now',cur)}${L(on?'Next':'First up',nx)}${on&&!cur&&!nx?'<div class="mu" style="margin-top:8px">Nothing more on the timetable today.</div>':''}<div class="mu" style="margin-top:10px;color:var(--p);font-weight:700">Open the day</div></div>`}
+function rGuide(){if(!PLAN)return '<div class="card"><div class="mu">Unlock the app to see the plan.</div></div>';
+ const mp=PLAN.moneyPlan,tot=(f)=>mp.reduce((a,x)=>a+(+x[f]||0),0);
+ let h=acc('gm','Monthly profit targets',`<div class="mu" style="margin-bottom:8px">Target profit in rupees, by business line.</div><div class="mtr h"><span>Month</span><span>Gifts</span><span>Solar</span><span>Design</span></div>${mp.map(x=>`<div class="mtr"><b>${MONTHS[x.month-1]}</b><span>${inr(x.gifts)}</span><span>${inr(x.solar)}</span><span>${inr(x.design)}</span></div>`).join('')}<div class="mtr"><b>Total</b><span>${inr(tot('gifts'))}</span><span>${inr(tot('solar'))}</span><span>${inr(tot('design'))}</span></div>`,1);
+ return h+PLAN.guide.map((g,i)=>acc('g'+i,esc(g.title),`<ul class="gl">${g.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`,0)).join('')}
 function rHome(){
  const now=new Date(),start=new Date(2027,0,1),end=new Date(2027,11,31);
  const all=Object.values(S.quarters).flat(),cp=clientPaid();
@@ -238,6 +317,7 @@ function rHome(){
  const sav=(+S.save.now||0),goal=+S.save.goal||0;
  return (due()?`<div class="card warnc"><h3 style="color:var(--am)">Backup due</h3><div class="mu" style="margin-bottom:10px">${lb()}</div><button id="shr">Share backup now</button></div>`:'')+
  `<div class="card hero"><div class="hi">${gr}</div><div class="goal">${esc(headline())}</div><div class="yr"><i style="width:${goal?Math.min(100,Math.round(sav/goal*100)):0}%"></i></div><div class="hrow"><span>${goal?inr(sav)+' saved of '+inr(goal)+' · '+Math.min(100,Math.round(sav/goal*100))+'%':'Set a savings goal in Plan'}</span><span>Year ${yp}%</span></div></div>
+${homeDay()}
  <div class="tiles">${R(bp,'Big bets',S.bets.length+' active','#6c5ce7')}${R(pct(all),'Quarter tasks',all.filter(x=>x.d).length+'/'+all.length+' done','#12b886')}${R(hp,'Habits today',hd+'/'+S.habits.length,'#ff9f43')}${R(mp,'Income',inr(am)+' earned','#ff6b81')}${R(goal?Math.min(100,Math.round(sav/goal*100)):0,'Savings',goal?inr(sav)+' saved':'Set a goal','#12b886')}${R(Math.round(Object.keys(S.sip.done).length/12*100),'SIP',inr(sipInfo().total)+' invested','#6c5ce7')}</div>
  <div class="card"><h3>This week</h3>
  ${lrow('plan:review','review','Weekly review',rvDone?'Saved for this week':'Take 2 minutes on Sunday',pill(rvDone?'ok':'idle',rvDone?'Done':'Pending'))}
@@ -259,6 +339,7 @@ function rPlan(){
   h+=`<div class="cols">`+Object.keys(S.quarters).map(q=>{const a=S.quarters[q];return acc('q'+q,q+' · '+['Jan–Mar','Apr–Jun','Jul–Sep','Oct–Dec'][+q[1]-1],bar(pct(a))+
    a.map((x,i)=>`<div class="item ${x.d?'done':''}"><input type="checkbox" ${x.d?'checked':''} data-q="${q}" data-i="${i}"><span>${esc(x.n)}</span><button class="x" data-xq="${q}" data-i="${i}">×</button></div>`).join('')+
    `<div class="row" style="margin-top:8px"><input placeholder="Add task" data-nq="${q}"><button data-aq="${q}">Add</button></div>`,q==cq,(q==cq?`<span class="tag">${inYear()?'NOW':todayKey()<Y0?'STARTS 1 JAN':'NOW'}</span>`:'')+`<span class="pct">${pct(a)}%</span>`)}).join('')+`</div>`}
+ if(s=='guide')h+=rGuide();
  if(s=='review'){const w=wk(),r=S.reviews[w]||{},past=Object.keys(S.reviews).filter(k=>k!=w&&(S.reviews[k].won||S.reviews[k].stuck||S.reviews[k].focus)).sort().reverse().slice(0,6);
   h+=`<div class="card"><h3>Week of ${fmtD(w)}</h3><div class="f2"><div class="fl full"><label>What moved this week?</label><textarea rows="1" data-rv="won">${esc(r.won)}</textarea></div><div class="fl full"><label>What is stuck?</label><textarea rows="1" data-rv="stuck">${esc(r.stuck)}</textarea></div><div class="fl full"><label>The ONE focus for next week</label><textarea rows="1" data-rv="focus">${esc(r.focus)}</textarea></div></div><div style="margin-top:12px"><button id="rvd" class="${r.done?'g':''}">${r.done?'Review done (tap to undo)':'Mark review done'}</button></div></div>`+
   past.map(k=>{const p=S.reviews[k];return acc('r'+k,'Week of '+fmtD(k),`<div class="mu">Moved</div><div>${esc(p.won)||'-'}</div><div class="mu" style="margin-top:8px">Stuck</div><div>${esc(p.stuck)||'-'}</div><div class="mu" style="margin-top:8px">Focus</div><div>${esc(p.focus)||'-'}</div>`,0,p.done?'<span class="tag" style="background:var(--ok)">DONE</span>':'')}).join('')}
@@ -301,22 +382,30 @@ function rMoney(){let h=seg('money');const s=sub.money;
   <div class="card"><h3>Extra investments</h3><div class="f2"><div class="fl"><label>Amount (₹)</label><input id="ea" class="num" inputmode="numeric" placeholder="0"></div><div class="fl"><label>Note</label><input id="en" placeholder="Lump sum, bonus..."></div></div><div style="margin:10px 0"><button id="ae">Add extra</button></div>${p.extra.map(x=>`<div class="srow"><div class="lt"><b>${inr(x.amt)}</b> <span class="mu">${esc(x.n)} · ${fmtD(x.d)}</span></div><button class="x" data-xe="${x.id}">×</button></div>`).join('')}</div>`}
  return h}
 function rMore(){return `<div class="card"><h3>Notes</h3><textarea id="notes" rows="3">${esc(S.notes)}</textarea></div>
+ <div class="card"><h3>App lock</h3><div class="mu" style="margin:0 0 12px">The password is asked every time the app is opened. It hides the app on screen. Your own entries stay in this phone's storage and are not encrypted, and exported backups are readable files, so keep backups somewhere private.</div><button class="g w" id="lknow" style="width:100%">Lock now</button></div>
  <div class="card"><h3>Backup</h3><div class="mu" style="margin:0 0 12px">${lb()}</div><div class="btns"><button class="w" id="shr">Share / Save to Drive</button><button class="g w" id="rem">${remOn()?'Weekly reminder: ON (tap to turn off)':'Turn on weekly reminder'}</button><button class="g" id="exp">Export file</button><button class="g" id="imp">Import</button></div><div class="mu" style="margin-top:10px">Data is stored only on this device. Share sends the backup to Drive, WhatsApp or email. Export saves a file to Downloads.</div><input type="file" id="f" class="hide"></div>`}
 
 function render(){
+ if(LOCKED)return;
  const now=new Date(),start=new Date(2027,0,1),end=new Date(2027,11,31);
  const dl_=now<start?Math.ceil((start-now)/864e5)+' days until 2027':now>end?'2027 is complete':'Day '+(Math.floor((now-start)/864e5)+1)+' of 365';
  document.getElementById('days').textContent=dl_;
  document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${t[0]==tab?'on':''}" data-t="${t[0]}"><b>${ic(t[1],22)}</b>${t[2]}</button>`).join('');
  sipSettle();
  const m=document.getElementById('m');
- m.innerHTML={home:rHome,plan:rPlan,work:rWork,habits:rHabits,money:rMoney,more:rMore}[tab]();
+ m.innerHTML={home:rHome,day:rDay,plan:rPlan,work:rWork,habits:rHabits,money:rMoney,more:rMore}[tab]();
  m.querySelectorAll('textarea').forEach(autosize);
 }
 const go=(t,s)=>{tab=t;if(s){sub[t]=s;saveSub()}localStorage.setItem('tab27',tab);render();scrollTo(0,0)};
 document.addEventListener('click',e=>{
  const T=e.target.closest('button,[data-go]');if(!T)return;
  const ds=T.dataset,id=T.id;
+ if(ds.da){dayAct(ds.da,ds.rid);return}
+ if(ds.dg){setDay(ds.dg);return}
+ if(ds.dmo!=null){dayM=+ds.dmo;render();return}
+ if(ds.dmode){S.day.m[dayK]=ds.dmode;edRow=null;edMeta=false;save();render();return}
+ if(id=='lknow'){location.reload();return}
+ if(ds.go=='day')dayK=null;
  if(ds.t){go(ds.t);return}
  if(ds.s){const[a,b]=ds.s.split(':');go(a,b);return}
  if(ds.go){const[a,b]=ds.go.split(':');go(a,b);return}
@@ -360,14 +449,30 @@ document.addEventListener('input',e=>{const t=e.target,ds=t.dataset;
 });
 document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k){OP[k]=e.target.open;localStorage.setItem('op27',JSON.stringify(OP));if(e.target.open)e.target.querySelectorAll('textarea').forEach(autosize)}},true);
 document.addEventListener('change',e=>{const t=e.target,ds=t.dataset;
+ if(ds.dpick!=null){if(t.value)setDay(t.value);return}
+ if(ds.rt){const key=view(dayK).key,tk=S.day.t[key]=S.day.t[key]||{};if(t.checked)tk[ds.rt]=1;else delete tk[ds.rt];save();render();return}
  if(ds.q){S.quarters[ds.q][ds.i].d=t.checked;save();render()}
  if(ds.cfu){S.clients.find(x=>x.id==ds.cfu).fu=t.value;save();render()}
  if(ds.isp){S.ideas.find(x=>x.id==ds.isp).spent=rawv(t);save();render()}
  if(ds.sl!=null){S.shorts.last=t.value;save();render()}
  if(ds.se!=null||ds.sv||ds.mt!=null||ds.ma!=null||ds.sp)render();
- if(t.id=='f'){const r=new FileReader();r.onload=()=>{try{S=Object.assign({},D0,JSON.parse(r.result));save();render()}catch{alert('Invalid file')}};r.readAsText(t.files[0])}
+ if(t.id=='f'){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result),dy=o.day||S.day;S=Object.assign({},D0,o);S.day=Object.assign({e:{},t:{},m:{}},dy);save();render()}catch{alert('Invalid file')}};r.readAsText(t.files[0])}
 });
-render();putMeta();nudge();
+const u8=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+async function loadPlan(pw){let r;try{r=await fetch('plan.enc',{cache:'no-cache'})}catch(e){r=null}
+ if(!r||!r.ok)throw new Error('nofile');
+ const j=await r.json(),km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u8(j.salt),iterations:j.it,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+ let pt;try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(j.iv)},key,u8(j.ct))}catch(e){throw new Error('bad')}
+ if(j.gz)pt=await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+ return JSON.parse(new TextDecoder().decode(pt))}
+document.getElementById('lf').addEventListener('submit',async e=>{e.preventDefault();
+ const p=document.getElementById('lp'),le=document.getElementById('le'),b=document.getElementById('lbtn');le.textContent='';
+ if(!window.crypto||!crypto.subtle){le.textContent='This browser cannot unlock the app. Open it in Chrome over https.';return}
+ b.disabled=true;b.textContent='Unlocking...';
+ try{PLAN=await loadPlan(p.value);p.value='';LOCKED=false;document.body.classList.remove('locked');render();putMeta();nudge()}
+ catch(x){le.textContent=x.message=='bad'?'Wrong password. Please try again. Nothing was deleted.':x.message=='nofile'?'Could not load the plan file. Connect to the internet once, then try again.':'Something went wrong. Please try again.';p.select()}
+ b.disabled=false;b.textContent='Unlock'});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js')}
 </script>
